@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Remediation Gap Check</title>
+<style>
+  :root{
+    --bg:#FFFFFF; --panel:#F6F8FA; --tint:#EAF2F8; --ink:#1C2128; --body:#3A424D;
+    --muted:#6A7280; --hair:#E6E9EE; --accent:#1F6FB2; --accent-dk:#0E4B7A; --navy:#0F2036;
+    --amber:#B45309; --amber-bg:#FDF3E3; --green:#1E7A4F; --green-bg:#E8F5EE; --red:#B3362C; --red-bg:#FBEAE8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--body);background:var(--panel);
+    font-size:17px;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  .mono{font-family:"SF Mono","JetBrains Mono",Menlo,monospace;}
+  .stage{max-width:780px;margin:0 auto;padding:28px 22px 90px;}
+
+  /* progress */
+  .prog{position:sticky;top:0;background:var(--panel);padding:14px 0 10px;z-index:5;}
+  .prog .bar{height:6px;background:var(--hair);border-radius:99px;overflow:hidden;}
+  .prog .fill{height:100%;width:0%;background:var(--accent);border-radius:99px;transition:width .35s ease;}
+  .prog .lbl{font-family:"SF Mono",Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:1.6px;
+    color:var(--accent-dk);text-transform:uppercase;margin-top:7px;display:flex;justify-content:space-between;}
+
+  /* screens */
+  .screen{display:none;animation:none;}
+  .screen.on{display:block;animation:rise .35s ease;}
+  @keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  .card{background:#fff;border:1px solid var(--hair);border-radius:16px;padding:34px 36px;margin-top:18px;}
+  @media(max-width:640px){.card{padding:24px 20px;}}
+  .kicker{font-family:"SF Mono",Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:2px;
+    color:var(--accent);text-transform:uppercase;margin-bottom:10px;}
+  h1{font-size:30px;font-weight:800;color:var(--ink);letter-spacing:-.6px;line-height:1.12;margin-bottom:10px;}
+  .q{font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.4px;line-height:1.15;margin-bottom:6px;}
+  .why{font-size:14px;color:var(--muted);margin-bottom:20px;}
+
+  /* option buttons */
+  .opts{display:flex;flex-direction:column;gap:10px;}
+  .opt{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:var(--panel);
+    border:2px solid var(--hair);border-radius:12px;padding:16px 18px;font-size:16.5px;font-weight:600;
+    color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,transform .08s;font-family:inherit;}
+  .opt:hover{border-color:var(--accent);background:var(--tint);}
+  .opt:active{transform:scale(.99);}
+  .opt.sel{border-color:var(--accent);background:var(--tint);}
+  .opt .key{font-family:"SF Mono",Menlo,monospace;font-size:12px;font-weight:700;color:var(--accent-dk);
+    background:#fff;border:1.5px solid var(--hair);border-radius:6px;padding:3px 9px;flex-shrink:0;}
+  .opt .sub{display:block;font-size:13px;font-weight:400;color:var(--muted);margin-top:2px;}
+
+  /* matrix */
+  .mx{width:100%;border-collapse:separate;border-spacing:0 8px;}
+  .mx th{font-family:"SF Mono",Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:1px;
+    text-transform:uppercase;color:var(--accent-dk);padding:4px 6px;text-align:center;}
+  .mx th:first-child{text-align:left;}
+  .mx td{background:var(--panel);padding:12px 6px;text-align:center;border-top:2px solid var(--hair);border-bottom:2px solid var(--hair);}
+  .mx td:first-child{border-left:2px solid var(--hair);border-radius:10px 0 0 10px;text-align:left;
+    padding-left:14px;font-weight:700;color:var(--ink);font-size:14.5px;}
+  .mx td:last-child{border-right:2px solid var(--hair);border-radius:0 10px 10px 0;}
+  .mx td:first-child .sub{display:block;font-size:11.5px;color:var(--muted);font-weight:400;}
+  .mx input[type=radio]{width:20px;height:20px;accent-color:var(--accent);cursor:pointer;}
+  @media(max-width:640px){.mx th{font-size:8.5px;}.mx td:first-child{font-size:13px;}}
+
+  .btnrow{display:flex;gap:12px;align-items:center;margin-top:24px;flex-wrap:wrap;}
+  .btn{font-family:"SF Mono",Menlo,monospace;font-size:14px;font-weight:700;letter-spacing:.5px;border-radius:10px;
+    padding:15px 26px;cursor:pointer;border:none;transition:transform .08s;}
+  .btn:active{transform:scale(.98);}
+  .btn.primary{background:var(--accent);color:#fff;}
+  .btn.primary:hover{background:var(--accent-dk);}
+  .btn.ghost{background:transparent;color:var(--muted);border:none;font-size:13px;padding:10px;}
+  .btn.ghost:hover{color:var(--accent-dk);}
+
+  /* results */
+  .claims{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0;}
+  @media(max-width:680px){.claims{grid-template-columns:1fr;}}
+  .claim{border:1px solid var(--hair);border-radius:14px;padding:18px 20px;background:#fff;}
+  .claim .tag{font-family:"SF Mono",Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:1.6px;
+    text-transform:uppercase;color:var(--accent);margin-bottom:8px;display:block;}
+  .claim .gap{font-size:14.5px;color:var(--body);line-height:1.45;margin-bottom:10px;}
+  .claim .gap b{color:var(--ink);}
+  .meter{display:flex;gap:4px;margin-bottom:10px;}
+  .meter i{height:8px;flex:1;border-radius:99px;background:var(--hair);}
+  .meter i.hot{background:var(--red);}
+  .meter i.warm{background:var(--amber);}
+  .meter i.ok{background:var(--green);}
+  .claim .promise{font-size:13.5px;background:var(--green-bg);border-radius:9px;padding:9px 12px;color:var(--ink);}
+  .claim .promise b{color:var(--green);}
+  .hero-num{background:var(--navy);border-radius:14px;padding:22px 24px;color:#C9D8E8;margin:18px 0;}
+  .hero-num .v{font-size:34px;font-weight:800;color:#fff;letter-spacing:-.8px;}
+  .hero-num .k{font-size:14.5px;margin-top:4px;}
+  .hero-num .k b{color:#fff;}
+  .vs{display:grid;grid-template-columns:1fr 1fr;background:var(--navy);margin:18px 0 12px;}
+  .vs .half{padding:24px 26px;color:#C9D8E8;}
+  .vs .half+.half{border-left:1px solid #31433C;}
+  .vs .lab{font:700 10px/1.2 "SF Mono",Menlo,monospace;letter-spacing:1.8px;text-transform:uppercase;color:#8FC8B5;display:block;margin-bottom:7px;}
+  .vs .v{font-size:34px;font-weight:800;color:#fff;letter-spacing:-.8px;}
+  .vs .k{font-size:13.5px;margin-top:5px;line-height:1.45;}
+  .verdict{border-left:4px solid var(--accent);background:var(--tint);padding:15px 18px;font-size:14.5px;line-height:1.5;color:var(--ink);margin-bottom:14px;}
+  .catlab{font:700 10.5px/1.2 "SF Mono",Menlo,monospace;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent-dk);margin:22px 0 8px;}
+  .chips{display:flex;flex-wrap:wrap;gap:1px;background:var(--hair);border:1px solid var(--hair);}
+  .chip2{font-size:14px;font-weight:650;padding:11px 15px;border:0;background:#fff;cursor:pointer;color:var(--ink);font-family:inherit;transition:background .12s,box-shadow .12s;}
+  .chip2:hover{background:#F8FAF9;}
+  .chip2.sel{background:var(--tint);box-shadow:inset 0 -3px 0 var(--accent);color:var(--accent-dk);}
+
+  /* follow-up cards */
+  .paths{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:20px;}
+  @media(max-width:680px){.paths{grid-template-columns:1fr;}}
+  .path{border:2px solid var(--hair);border-radius:14px;padding:18px;background:#fff;display:flex;flex-direction:column;}
+  .path.lead{border-color:var(--accent);box-shadow:0 0 0 3px var(--tint);}
+  .path .tag{font-family:"SF Mono",Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:1.4px;
+    text-transform:uppercase;color:var(--accent-dk);margin-bottom:6px;}
+  .path h3{font-size:16px;font-weight:800;color:var(--ink);margin-bottom:6px;}
+  .path p{font-size:13px;color:var(--body);line-height:1.45;margin-bottom:12px;}
+  .path .btn{margin-top:auto;padding:11px 14px;font-size:12.5px;}
+  .path input[type=email]{width:100%;font-size:14px;padding:9px 11px;border:1.5px solid var(--hair);border-radius:8px;margin-bottom:8px;font-family:inherit;}
+  .consent{display:flex;gap:8px;font-size:12px;color:var(--muted);margin-bottom:10px;align-items:flex-start;}
+  .consent input{margin-top:2px;accent-color:var(--accent);}
+
+  #report{display:none;}
+  @page{size:A4 portrait;margin:14mm 13mm;}
+  @media print{
+    body{background:#fff;}
+    .stage{display:none!important;}
+    #report{display:block;font-size:12.5px;line-height:1.5;}
+    #report h1{font-size:24px;margin-bottom:1mm;}
+    #report h2{font-size:15px;margin:6mm 0 2mm;}
+    #report .rephead{border-bottom:2px solid var(--ink);padding-bottom:3mm;margin-bottom:5mm;}
+    #report .repkick{font-family:"SF Mono",Menlo,monospace;font-size:9.5px;font-weight:700;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:2mm;}
+    #report .claims{display:grid;grid-template-columns:1fr 1fr;gap:3mm;}
+    #report .claim{break-inside:avoid;}
+    #report .foot{font-family:"SF Mono",Menlo,monospace;font-size:9px;color:var(--muted);margin-top:8mm;text-align:right;}
+  }
+
+  /* Revised visual system: operational brief, not marketing quiz */
+  :root{
+    --bg:#F1F3F2;--panel:#F1F3F2;--tint:#E7EFEC;--ink:#101614;--body:#33403B;
+    --muted:#6D7772;--hair:#CED4D1;--accent:#176B54;--accent-dk:#0E4E3D;--navy:#101C18;
+    --amber:#9A5A16;--amber-bg:#F6ECDD;--green:#176B54;--green-bg:#E4F0EB;--red:#A83B32;--red-bg:#F4E4E1;
+  }
+  body{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);}
+  .stage{max-width:1040px;padding:22px 32px 96px;}
+  .brandbar{display:flex;justify-content:space-between;align-items:center;padding:8px 2px 20px;border-bottom:1px solid var(--hair);}
+  .brand{font-size:15px;font-weight:850;letter-spacing:-.3px;color:var(--ink);}
+  .brand span{color:var(--accent);}
+  .brandmeta{font:650 10px/1.2 "SF Mono",Menlo,monospace;letter-spacing:1.3px;text-transform:uppercase;color:var(--muted);}
+  .prog{top:0;padding:14px 0 12px;background:rgba(241,243,242,.94);backdrop-filter:blur(10px);}
+  .prog .bar{height:2px;border-radius:0;}
+  .prog .fill{border-radius:0;}
+  .card{border:0;border-top:4px solid var(--ink);border-radius:0;padding:46px 52px;margin-top:28px;box-shadow:0 14px 45px rgba(16,28,24,.07);}
+  .kicker{color:var(--accent-dk);margin-bottom:18px;}
+  h1{font-size:43px;max-width:780px;letter-spacing:-1.5px;line-height:1.03;margin-bottom:18px;}
+  .q{font-size:34px;max-width:760px;letter-spacing:-1px;line-height:1.08;margin-bottom:10px;}
+  .why{font-size:15px;max-width:680px;margin-bottom:28px;}
+  .introdek{font-size:18px;line-height:1.55;max-width:730px;color:var(--body);margin-bottom:18px;}
+  .trustline{display:flex;gap:20px;flex-wrap:wrap;padding-top:18px;margin-top:26px;border-top:1px solid var(--hair);font:650 11px/1.3 "SF Mono",Menlo,monospace;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);}
+  .trustline span:before{content:"✓";color:var(--accent);margin-right:7px;}
+  .launchrow{display:flex;align-items:center;gap:28px;margin-top:28px;}
+  .launchrow .btnrow{margin:0;}
+  .launchrow .trustline{display:grid;gap:7px;padding:0;margin:0;border:0;}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--hair);border:1px solid var(--hair);}
+  .opt{border:0;border-radius:0;background:#fff;padding:19px 20px;min-height:74px;}
+  .opt:hover,.opt.sel{background:var(--tint);box-shadow:inset 3px 0 0 var(--accent);}
+  .opt .key{border:0;border-radius:0;background:transparent;padding:0;color:var(--muted);width:22px;}
+  .btn{border-radius:0;padding:15px 24px;}
+  .btn.primary{background:var(--ink);}
+  .btn.primary:hover{background:var(--accent-dk);}
+  .mx{border-collapse:collapse;border-spacing:0;}
+  .mx th{border-bottom:1px solid var(--ink);padding:10px 8px;}
+  .mx td,.mx td:first-child,.mx td:last-child{border:0;border-bottom:1px solid var(--hair);border-radius:0;background:#fff;padding-top:15px;padding-bottom:15px;}
+  .mx tr:hover td{background:#F8FAF9;}
+  .claims{grid-template-columns:1fr;margin:22px 0 34px;gap:0;border-top:1px solid var(--hair);}
+  .claim{display:grid;grid-template-columns:155px 1fr 1fr;gap:24px;border:0;border-bottom:1px solid var(--hair);border-radius:0;padding:24px 0;align-items:start;}
+  .claim .tag{grid-column:1;grid-row:1;margin:2px 0 8px;}
+  .claim .gap{grid-column:2;grid-row:1 / span 2;font-size:15px;margin:0;}
+  .claim .promise{grid-column:3;grid-row:1 / span 2;font-size:14px;border-radius:0;border-left:3px solid var(--green);padding:11px 14px;}
+  .meter{grid-column:1;grid-row:2;max-width:92px;margin:0;}
+  .meter i{height:3px;border-radius:0;}
+  .hero-num{display:grid;grid-template-columns:220px 1fr;align-items:center;border-radius:0;border-left:5px solid #38A781;padding:27px 30px;}
+  .hero-num .v{font-size:42px;}
+  .result-label{font:700 10px/1.2 "SF Mono",Menlo,monospace;letter-spacing:1.4px;text-transform:uppercase;color:#8FC8B5;margin-bottom:5px;}
+  .sectionhead{display:flex;align-items:baseline;justify-content:space-between;gap:18px;border-bottom:1px solid var(--ink);padding-bottom:8px;margin:32px 0 0;}
+  .sectionhead h2{font-size:20px!important;margin:0!important;}
+  .sectionhead span{font:600 10px/1.2 "SF Mono",Menlo,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+  .assumptionbox{background:#F5F6F5;border:1px solid var(--hair);padding:18px 20px;}
+  .prototype-note{margin:20px 0 4px;padding:12px 14px;border-left:3px solid var(--amber);background:var(--amber-bg);font-size:13px;color:var(--body);}
+  .prototype-note b{color:var(--ink);}
+  #res_table{overflow:auto;}
+  #paths_secondary{color:var(--muted);}
+  @media(max-width:720px){
+    .stage{padding:12px 16px 70px}.brandmeta{display:none}.card{padding:30px 22px;margin-top:18px}
+    h1{font-size:34px}.q{font-size:29px}.opts{grid-template-columns:1fr}
+    .launchrow{align-items:flex-start;flex-direction:column;gap:15px}
+    .claim{grid-template-columns:1fr;gap:10px}
+    .claim .tag,.claim .gap,.claim .promise,.meter{grid-column:1;grid-row:auto}
+    .hero-num{grid-template-columns:1fr;gap:8px}
+    .vs{grid-template-columns:1fr}.vs .half+.half{border-left:0;border-top:1px solid #31433C}
+  }
+
+  /* Brand alignment: Remedio site language, refined for a diagnostic */
+  :root{
+    --bg:#000333;--panel:#000333;--tint:#101653;--ink:#FFFFFF;--body:#C8CBE1;
+    --muted:#8D92B2;--hair:#293064;--accent:#58B5FF;--accent-dk:#8A72FF;--navy:#060A3D;
+    --amber:#FFB257;--amber-bg:#20183C;--green:#66E0C1;--green-bg:#0B2C38;--red:#FF746E;--red-bg:#321B35;
+  }
+  body{font-family:"PP Neue Montreal","Neue Montreal",Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--body);font-weight:400;}
+  .stage{max-width:1100px;padding:20px 30px 100px;}
+  .brandbar{padding:4px 0 20px;border-bottom:1px solid rgba(255,255,255,.16);}
+  .brand{font-size:19px;font-weight:650;letter-spacing:-.35px;color:#fff;}
+  .brand span{display:inline-block;color:#fff;font-weight:350;margin:0 11px;opacity:.35;}
+  .brandmeta{font-size:10px;color:#AEB3D2;}
+  .prog{background:rgba(0,3,51,.94);backdrop-filter:blur(12px);}
+  .prog .bar{background:#202657;}
+  .prog .fill{background:linear-gradient(90deg,#55C1FF,#7044FF);}
+  .prog .lbl{color:#AEB3D2;}
+  .card{background:#060A3D;border:1px solid rgba(139,147,205,.28);border-top:1px solid rgba(139,147,205,.28);padding:52px 58px;box-shadow:none;}
+  .card:before{content:"";display:block;width:42px;height:3px;margin-bottom:28px;background:linear-gradient(90deg,#58C5FF,#7044FF);}
+  .kicker{color:#8FB9FF;font-size:10px;letter-spacing:1.8px;margin-bottom:17px;}
+  h1,.q{color:#fff;font-weight:600;}
+  h1{font-size:48px;letter-spacing:-1.8px;line-height:1.02;}
+  .q{font-size:36px;letter-spacing:-1.15px;}
+  .introdek{color:#C8CBE1;font-size:19px;line-height:1.5;}
+  .why{color:#999FBE;}
+  .launchrow .trustline{color:#AEB3D2;}
+  .trustline span:before{color:#5AC4FF;}
+  .btn{font-family:inherit;font-size:14px;font-weight:520;letter-spacing:0;border-radius:999px;padding:14px 23px;}
+  .btn.primary{background:linear-gradient(100deg,#42B6F5 0%,#7142F5 100%);color:#fff;box-shadow:0 8px 28px rgba(67,91,255,.18);}
+  .btn.primary:hover{background:linear-gradient(100deg,#65C7FA 0%,#865DF7 100%);}
+  .btn.ghost{color:#AEB3D2;}
+  .btn.ghost:hover{color:#fff;}
+  .opts{background:#293064;border-color:#293064;}
+  .opt{background:#090E46;color:#fff;min-height:78px;font-weight:520;}
+  .opt:hover,.opt.sel{background:#121856;box-shadow:inset 3px 0 0 #5ABEFF;}
+  .opt .key{color:#777FA8;}
+  .opt .sub{color:#9298B7;}
+  .mx th{border-bottom-color:#6B7199;color:#9AA4D7;}
+  .mx td,.mx td:first-child,.mx td:last-child{background:#090E46;border-bottom-color:#262D61;color:#fff;}
+  .mx tr:hover td{background:#101653;}
+  .mx td:first-child{color:#fff;}
+  .mx td:first-child .sub{color:#8F96B6;}
+  .mx input[type=radio]{accent-color:#7251FF;}
+  .catlab{color:#9AA4D7;}
+  .chips{background:#293064;border-color:#293064;}
+  .chip2{background:#090E46;color:#D8DBED;}
+  .chip2:hover{background:#101653;}
+  .chip2.sel{background:#151B5B;color:#fff;box-shadow:inset 0 -3px 0 #5ABEFF;}
+  .prototype-note{border-left-color:#B89CFF;background:#13164A;color:#BFC3DD;}
+  .prototype-note b{color:#fff;}
+  .vs{background:#03062F;border:1px solid #293064;}
+  .vs .half+.half{border-left-color:#293064;}
+  .vs .lab{color:#88B7FF;}
+  .vs .k{color:#BCC0D7;}
+  .verdict{background:#0D144D;border-left-color:#5CC4FF;color:#D7DAEA;}
+  .sectionhead{border-bottom-color:#555D8E;}
+  .sectionhead h2{color:#fff!important;font-weight:550!important;}
+  .sectionhead span{color:#858CAD;}
+  .claims{border-top-color:#293064;}
+  .claim{border-bottom-color:#293064;}
+  .claim .tag{color:#92A6FF;}
+  .claim .gap{color:#C8CBE1;}
+  .claim .gap b{color:#fff;font-weight:550;}
+  .claim .promise{background:#0D174A;border-left-color:#62D3C0;color:#CDD1E5;}
+  .claim .promise b{color:#77E0CC;}
+  .meter i{background:#262D61;}
+  .assumptionbox{background:#080C41;border-color:#293064;}
+  #res_table table{color:#C8CBE1;}
+  #res_table th{color:#8FA1D7!important;border-bottom-color:#68709C!important;}
+  #res_table td{border-bottom-color:#293064!important;}
+  #res_table b{color:#fff;font-weight:550;}
+  #paths_secondary{color:#A2A8C5;}
+  #paths_secondary a{color:#8AB8FF!important;}
+  @media(max-width:720px){
+    .stage{padding:12px 15px 72px}.card{padding:34px 23px}h1{font-size:38px}.q{font-size:30px}
+  }
+
+  /* Light diagnostic surface using Remedio's brand colors */
+  :root{
+    --bg:#F4F5FC;--panel:#F4F5FC;--tint:#EEF0FF;--ink:#080B3E;--body:#3E456D;
+    --muted:#747B9D;--hair:#DDE0EE;--accent:#356FE8;--accent-dk:#6349D8;--navy:#000333;
+    --amber:#9B641B;--amber-bg:#FFF6E8;--green:#087D69;--green-bg:#EAF7F4;--red:#C24A54;--red-bg:#FCEDEF;
+  }
+  body{background:var(--bg);color:var(--body);}
+  .brandbar{border-bottom-color:#D8DBEA;}
+  .brand{color:var(--navy);}
+  .brand span{color:var(--navy);}
+  .brandmeta{color:#6E7598;}
+  .prog{background:rgba(244,245,252,.94);}
+  .prog .bar{background:#DDE0EF;}
+  .prog .lbl{color:#686F94;}
+  .card{background:#FFFFFF;border-color:#DDE0EE;box-shadow:0 16px 50px rgba(0,3,51,.055);}
+  .kicker{color:#5363BC;}
+  h1,.q{color:var(--navy);}
+  .introdek{color:#424A73;}
+  .why{color:#737A9B;}
+  .launchrow .trustline{color:#666E93;}
+  .trustline span:before{color:#316FE8;}
+  .btn.ghost{color:#626A91;}
+  .btn.ghost:hover{color:var(--navy);}
+  .opts{background:#DDE0EE;border-color:#DDE0EE;}
+  .opt{background:#FFFFFF;color:var(--navy);}
+  .opt:hover,.opt.sel{background:#F0F2FF;box-shadow:inset 3px 0 0 #4D74E8;}
+  .opt .key{color:#7B82A4;}
+  .opt .sub{color:#777E9E;}
+  .mx th{border-bottom-color:#858BAD;color:#656D99;}
+  .mx td,.mx td:first-child,.mx td:last-child{background:#FFFFFF;border-bottom-color:#E1E3EF;color:var(--navy);}
+  .mx tr:hover td{background:#F7F8FE;}
+  .mx td:first-child{color:var(--navy);}
+  .mx td:first-child .sub{color:#777E9E;}
+  .catlab{color:#626B9A;}
+  .chips{background:#DDE0EE;border-color:#DDE0EE;}
+  .chip2{background:#FFFFFF;color:#343B67;}
+  .chip2:hover{background:#F7F8FE;}
+  .chip2.sel{background:#EEF0FF;color:#17225E;box-shadow:inset 0 -3px 0 #5579EA;}
+  .prototype-note{border-left-color:#765CE0;background:#F0EEFF;color:#4C527A;}
+  .prototype-note b{color:var(--navy);}
+  .vs{background:var(--navy);border-color:var(--navy);}
+  .verdict{background:#EEF2FF;border-left-color:#4F7DE8;color:#313A69;}
+  .sectionhead{border-bottom-color:#7A81A5;}
+  .sectionhead h2{color:var(--navy)!important;}
+  .sectionhead span{color:#777E9F;}
+  .claims{border-top-color:#DDE0EE;}
+  .claim{border-bottom-color:#DDE0EE;}
+  .claim .tag{color:#5363B8;}
+  .claim .gap{color:#42496F;}
+  .claim .gap b{color:var(--navy);}
+  .claim .promise{background:#EDF7F5;border-left-color:#169A82;color:#315A58;}
+  .claim .promise b{color:#087D69;}
+  .meter i{background:#DDE0EE;}
+  .assumptionbox{background:#F7F8FC;border-color:#DDE0EE;}
+  #res_table table{color:#42496F;}
+  #res_table th{color:#5F6898!important;border-bottom-color:#7A81A5!important;}
+  #res_table td{border-bottom-color:#E1E3EF!important;}
+  #res_table b{color:var(--navy);}
+  #paths_secondary{color:#747B9B;}
+  #paths_secondary a{color:#405EC2!important;}
+
+  @media print{
+    body{background:#fff;color:#333;}
+    #report{color:#333;}
+    #report h1,#report h2,#report b{color:#111;}
+    #report .claim{display:block;border-color:#ddd;}
+    #report .claim .gap{color:#333;}
+    #report .claim .promise{background:#f3f6f5;color:#333;border-left-color:#176B54;}
+    #report .claim .promise b{color:#176B54;}
+    #report table{color:#333!important;}
+    #report th{color:#333!important;border-bottom-color:#111!important;}
+    #report td{border-bottom-color:#ddd!important;}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <header class="brandbar">
+    <div class="brand">Remedio<span>|</span>Gap Check</div>
+    <div class="brandmeta">Security remediation diagnostic</div>
+  </header>
+  <div class="prog" id="prog" style="visibility:hidden">
+    <div class="bar"><div class="fill" id="progfill"></div></div>
+    <div class="lbl"><span id="proglbl">1 of 7</span><span>THE REMEDIATION GAP CHECK</span></div>
+  </div>
+
+  <!-- ============ INTRO ============ -->
+  <section class="screen on" id="s0">
+    <div class="card">
+      <div class="kicker">8 inputs · approximately 2 minutes</div>
+      <h1>Measure the gap between finding risk and fixing it.</h1>
+      <p class="introdek">Quantify endpoint exposure, remediation capacity, configuration drift, and the tooling cost surrounding your find-to-fix pipeline.</p>
+      <div class="launchrow">
+        <div class="btnrow"><button type="button" class="btn primary" onclick="go(1)">Run the assessment →</button></div>
+        <div class="trustline"><span>Results shown immediately</span><span>Printable executive summary</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Q1 MATRIX ============ -->
+  <section class="screen" id="s1">
+    <div class="card">
+      <div class="kicker">1 · The footprint</div>
+      <div class="q">Estimate your managed endpoint footprint.</div>
+      <p class="why">Select one range for each device class. These values establish the scale and complexity of the remediation workload.</p>
+      <table class="mx" id="mxtable">
+        <tr><th></th><th>None</th><th>&lt;500</th><th>500–5K</th><th>5–25K</th><th>25K+</th></tr>
+      </table>
+      <div class="btnrow">
+        <button class="btn primary" onclick="saveMatrix()">Continue →</button>
+        <button class="btn ghost" onclick="go(0)">← Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Q2-Q7 injected -->
+  <div id="qhost"></div>
+
+  <!-- ============ Q8 TOOLING ============ -->
+  <section class="screen" id="s8">
+    <div class="card">
+      <div class="kicker">8 · The toolchain</div>
+      <div class="q">What runs your find-to-fix pipeline today?</div>
+      <p class="why">Select every product currently in use. Overlap helps estimate consolidation potential.</p>
+      <div class="catlab">Vulnerability scanning</div>
+      <div class="chips" data-cat="scan">
+        <button type="button" class="chip2 sel" data-v="Tenable" onclick="tchip(this)">Tenable</button>
+        <button type="button" class="chip2" data-v="Qualys" onclick="tchip(this)">Qualys</button>
+        <button type="button" class="chip2" data-v="Rapid7" onclick="tchip(this)">Rapid7</button>
+        <button type="button" class="chip2" data-v="Other scanner" onclick="tchip(this)">Other</button>
+      </div>
+      <div class="catlab">Patch and endpoint management</div>
+      <div class="chips" data-cat="patch">
+        <button type="button" class="chip2 sel" data-v="SCCM/Intune" onclick="tchip(this)">SCCM / Intune</button>
+        <button type="button" class="chip2" data-v="Tanium" onclick="tchip(this)">Tanium</button>
+        <button type="button" class="chip2" data-v="BigFix" onclick="tchip(this)">BigFix</button>
+        <button type="button" class="chip2" data-v="Automox/Action1" onclick="tchip(this)">Automox / Action1</button>
+        <button type="button" class="chip2" data-v="Other patch tool" onclick="tchip(this)">Other</button>
+      </div>
+      <div class="catlab">Configuration and hardening point tools</div>
+      <div class="chips" data-cat="point">
+        <button type="button" class="chip2" data-v="Scripts/GPO utilities" onclick="tchip(this)">Scripts / GPO utilities</button>
+        <button type="button" class="chip2" data-v="Recast-type tools" onclick="tchip(this)">Recast-type tools</button>
+        <button type="button" class="chip2" data-v="Other point tool" onclick="tchip(this)">Other</button>
+      </div>
+      <div class="catlab">SIEM and security analytics</div>
+      <div class="chips" data-cat="siem">
+        <button type="button" class="chip2 sel" data-v="Microsoft Sentinel" onclick="tchip(this)">Microsoft Sentinel</button>
+        <button type="button" class="chip2" data-v="Splunk" onclick="tchip(this)">Splunk</button>
+        <button type="button" class="chip2" data-v="Other SIEM" onclick="tchip(this)">Other</button>
+      </div>
+      <div class="btnrow">
+        <button type="button" class="btn primary" onclick="saveTooling()">See the assessment →</button>
+        <button type="button" class="btn ghost" onclick="go(7)">← Back</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section class="screen" id="s9">
+    <div class="card">
+      <div class="kicker">Security gap and remediation model</div>
+      <h1 style="font-size:34px">Your remediation exposure model</h1>
+      <div class="prototype-note"><b>Prototype note:</b> full results are shown ungated in this version. The production experience will gate the detailed diagnostic before display.</div>
+      <p id="res_summary" style="margin-bottom:6px"></p>
+      <div class="vs">
+        <div class="half"><span class="lab">Finding capacity</span><div class="v" id="vs_find">–</div><div class="k" id="vs_find_k">–</div></div>
+        <div class="half"><span class="lab">Fixing demand</span><div class="v" id="vs_fix">–</div><div class="k" id="vs_fix_k">–</div></div>
+      </div>
+      <div class="verdict" id="res_verdict"></div>
+      <div class="sectionhead"><h2>Current-state findings</h2><span>Modeled from your inputs</span></div>
+      <div class="claims" id="res_claims"></div>
+      <div class="sectionhead"><h2>Estimated business impact</h2><span>Current vs. automated</span></div>
+      <div id="res_table"></div>
+      <div class="sectionhead"><h2>Method and assumptions</h2><span>Directional estimate</span></div>
+      <div class="assumptionbox"><p style="font-size:13.5px;color:var(--body)" id="res_note"></p>
+      <p style="font-size:12px;color:var(--muted);margin-top:8px" id="res_foot"></p></div>
+      <div class="btnrow">
+        <button type="button" class="btn ghost" onclick="printSnapshot()">Print / save as PDF</button>
+        <button class="btn ghost" onclick="restart()">Start over</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="kicker">Recommended next step</div>
+      <h2 style="font-size:25px;font-weight:800;color:var(--ink);margin-bottom:8px">Replace the benchmark with your operating data.</h2>
+      <p class="why">In a 45-minute working session, we use your console and ticket data to validate the workload, quantify avoidable remediation cost, and build a defensible business case for your team.</p>
+      <div class="btnrow" style="margin-top:6px">
+        <button type="button" class="btn primary" onclick="alert('CTA stub (free diagnostic): writes profile tiers + route to CRM, opens scheduler.')">Get your free diagnostic</button>
+      </div>
+      <div id="paths_secondary" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--hair)"></div>
+    </div>
+  </section>
+</div>
+
+<div id="report"></div>
+
+<script>
+/* ============ definitions ============ */
+var MATRIX_ROWS=[
+  {id:'work',label:'Workstations & laptops',sub:'Windows, macOS'},
+  {id:'serv',label:'Servers',sub:'Windows, Linux, on-prem or cloud'},
+  {id:'ot',label:'OT / industrial / medical',sub:'the machines that run the place'},
+  {id:'eol',label:'Legacy systems kept alive',sub:'end-of-life, no patches coming'},
+  {id:'vdi',label:'VDI / cloud desktops',sub:''}
+];
+var MID=[0,250,2500,12500,40000];
+var QUESTIONS=[
+ {id:'window',n:2,tag:'The exposure window',q:'A critical lands on a Tuesday. When is it actually fixed?',
+  why:'Use observed remediation time, not the stated SLA.',
+  opts:[['week','Same week'],['month','Within a month'],['quarter','Within a quarter'],['longer','Longer than that'],['dk','Honestly? Hard to say']]},
+ {id:'trend',n:3,tag:'The backlog',q:'What is the direction of the findings backlog?',why:'The trend indicates whether current remediation capacity is keeping pace with new exposure.',
+  opts:[['growing','Growing'],['holding','Holding steady'],['shrinking','Shrinking']]},
+ {id:'handoffs',n:4,tag:'Coordination cost',q:'How many teams or tools typically touch one fix?',
+  why:'Each handoff adds elapsed time, labor, and execution risk.',
+  opts:[['one','One, same team finds and fixes'],['few','Two or three'],['many','Four or more'],['unmapped','Nobody’s ever mapped it']]},
+ {id:'methods',n:5,tag:'Remediation workflow',q:'How are fixes deployed today?',why:'Select every method used in the current environment.',multi:true,
+  opts:[['rings','Patch rings','SCCM / Intune / WSUS'],['gpo','GPO or scripts'],['hands','Hands on individual devices'],['tickets','Tickets over the wall to IT'],['msp','Outsourced / MSP']]},
+ {id:'stays',n:6,tag:'Control verification',q:'How do you verify that a completed fix remains in place?',
+  why:'This determines how quickly configuration drift becomes visible.',
+  opts:[['cont','Continuous verification'],['rescan','Periodic re-scan'],['audit','Audit-time review'],['hardway','No systematic verification']]},
+ {id:'drift',n:7,tag:'Configuration drift',q:'How often do remediated settings revert?',
+  why:'Consider changes caused by re-images, policy conflicts, updates, and group membership.',
+  opts:[['weekly','Weekly'],['monthly','Monthly'],['rarely','Rarely'],['noidea','Not measured']]}
+];
+var A={matrix:{},methods:[]};
+var TOTAL=8;
+
+/* ============ build screens ============ */
+(function(){
+  var mx=document.getElementById('mxtable');
+  MATRIX_ROWS.forEach(function(r){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td>'+r.label+(r.sub?'<span class="sub">'+r.sub+'</span>':'')+'</td>'+
+      [0,1,2,3,4].map(function(i){return '<td><input type="radio" name="mx_'+r.id+'" value="'+i+'"'+(i===0?' checked':'')+'></td>';}).join('');
+    mx.appendChild(tr);
+  });
+  var host=document.getElementById('qhost');
+  QUESTIONS.forEach(function(Q,qi){
+    var s=document.createElement('section');
+    s.className='screen';s.id='s'+(qi+2);
+    var opts=Q.opts.map(function(o,oi){
+      return '<button class="opt" data-q="'+Q.id+'" data-v="'+o[0]+'" onclick="pick(this,'+(Q.multi?'true':'false')+','+(qi+2)+')">'+
+        '<span class="key">'+(oi+1)+'</span><span>'+o[1]+(o[2]?'<span class="sub">'+o[2]+'</span>':'')+'</span></button>';
+    }).join('');
+    s.innerHTML='<div class="card"><div class="kicker">'+Q.n+' · '+Q.tag+'</div><div class="q">'+Q.q+'</div>'+
+      '<p class="why">'+Q.why+'</p><div class="opts">'+opts+'</div>'+
+      '<div class="btnrow">'+(Q.multi?'<button class="btn primary" onclick="go('+(qi+3)+')">Continue →</button>':'')+
+      '<button class="btn ghost" onclick="go('+(qi+1)+')">← Back</button></div></div>';
+    host.appendChild(s);
+  });
+})();
+
+/* ============ navigation ============ */
+var current=0;
+function go(n){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on');});
+  var el=document.getElementById('s'+n);
+  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');
+  current=n;
+  var p=document.getElementById('prog');
+  if(n>=1&&n<=8){p.style.visibility='visible';
+    document.getElementById('progfill').style.width=Math.round(n/TOTAL*100)+'%';
+    document.getElementById('proglbl').textContent=n+' of '+TOTAL;
+  } else {p.style.visibility='hidden';}
+  if(n===9)results();
+  window.scrollTo(0,0);
+}
+function tchip(btn){btn.classList.toggle('sel');}
+function saveTooling(){
+  A.toolVendors={};
+  document.querySelectorAll('.chips').forEach(function(g){
+    A.toolVendors[g.dataset.cat]=Array.prototype.slice.call(g.querySelectorAll('.chip2.sel')).map(function(b){return b.dataset.v;});
+  });
+  go(9);
+}
+function saveMatrix(){
+  MATRIX_ROWS.forEach(function(r){
+    var sel=document.querySelector('input[name="mx_'+r.id+'"]:checked');
+    A.matrix[r.id]=sel?parseInt(sel.value):0;
+  });
+  go(2);
+}
+function pick(btn,multi,screenN){
+  var q=btn.dataset.q,val=btn.dataset.v;
+  if(multi){
+    btn.classList.toggle('sel');
+    var i=A.methods.indexOf(val);
+    if(i>=0)A.methods.splice(i,1);else A.methods.push(val);
+  } else {
+    btn.parentNode.querySelectorAll('.opt').forEach(function(b){b.classList.remove('sel');});
+    btn.classList.add('sel');
+    A[q]=val;
+    setTimeout(function(){go(screenN+1);},280);
+  }
+}
+document.addEventListener('keydown',function(e){
+  if(current<2||current>7)return;
+  var k=parseInt(e.key);
+  if(!isNaN(k)&&k>=1){
+    var scr=document.getElementById('s'+current);
+    var opts=scr.querySelectorAll('.opt');
+    if(k<=opts.length)opts[k-1].click();
+  }
+});
+function restart(){
+  A={matrix:{},methods:[]};
+  document.querySelectorAll('.opt').forEach(function(b){b.classList.remove('sel');});
+  document.querySelectorAll('.chip2').forEach(function(b){
+    b.classList.toggle('sel',['Tenable','SCCM/Intune','Microsoft Sentinel'].indexOf(b.dataset.v)>=0);
+  });
+  go(0);
+}
+
+/* ============ scoring ============ */
+function derive(){
+  var eps=0,types=0;
+  MATRIX_ROWS.forEach(function(r){var m=MID[A.matrix[r.id]||0];eps+=m;if(m>0)types++;});
+  var unpatchable=(A.matrix.ot>0)||(A.matrix.eol>0);
+  var hours=eps*1.36, ftes=hours/1950;
+  var windowTier={week:1,month:2,quarter:3,longer:4,dk:4}[A.window]||2;
+  var dkFlags=(A.window==='dk'?1:0)+(A.handoffs==='unmapped'?1:0)+(A.drift==='noidea'?1:0);
+  var costTier={one:1,few:2,many:3,unmapped:3}[A.handoffs]||2;
+  if(A.methods.indexOf('hands')>=0||A.methods.indexOf('tickets')>=0)costTier=Math.min(4,costTier+1);
+  if(A.methods.indexOf('rings')>=0&&A.methods.length===1)costTier=Math.max(1,costTier-1);
+  var stayTier={cont:1,rescan:2,audit:3,hardway:4}[A.stays]||2;
+  var driftFreq={weekly:4,monthly:3,rarely:1,noidea:3}[A.drift]||2;
+  var driftTier=Math.round((stayTier+driftFreq)/2);
+  var footTier=unpatchable?4:(types>=4?3:(eps>10000?3:(eps>2000?2:1)));
+  var maturity=5-stayTier; if(dkFlags>=2)maturity=Math.max(1,maturity-1);
+  var tv=A.toolVendors||{scan:['Tenable'],patch:['SCCM/Intune'],point:[],siem:['Microsoft Sentinel']};
+  var paidPatch=(tv.patch||[]).filter(function(x){return x!=='SCCM/Intune';});
+  var tcoScan=(tv.scan||[]).length?13.6*eps:0;
+  var tcoPatch=paidPatch.length?20*eps:0;
+  var tcoPoint=(tv.point||[]).length>=2?75000:((tv.point||[]).length?25000:0);
+  var tcoSiem=(tv.siem||[]).length?1.8*eps:0;
+  var tco=tcoScan+tcoPatch+tcoPoint+tcoSiem;
+  var toolCats=['scan','patch','point','siem'].filter(function(k){return (tv[k]||[]).length>0;}).length;
+  var overlaps=((tv.scan||[]).length>=2?1:0)+((tv.patch||[]).length>=2?1:0)+((tv.point||[]).length>=2?1:0)+((tv.siem||[]).length>=2?1:0);
+  var toolTier=Math.min(4,Math.max(1,overlaps+((tv.scan||[]).length&&paidPatch.length?1:0)+1));
+  var findTools=(tv.scan||[]).length+(tv.siem||[]).length;
+  var fixManual=(A.methods.indexOf('hands')>=0||A.methods.indexOf('tickets')>=0||A.handoffs==='many'||A.handoffs==='unmapped'||A.stays==='audit'||A.stays==='hardway');
+  var fixAuto=(A.methods.indexOf('rings')>=0&&A.stays==='cont');
+  var pain=(A.trend==='growing'?1:0)+(windowTier>=3?1:0)+(driftTier>=3?1:0)+(costTier>=3?1:0);
+  var route = pain>=3 ? 'diag' : (pain===2 ? 'webinar' : 'survey');
+  return {eps:eps,types:types,unpatchable:unpatchable,hours:hours,ftes:ftes,
+    tiers:{foot:footTier,win:windowTier,cost:costTier,drift:driftTier,tool:toolTier},
+    tco:{total:tco,scan:tcoScan,patch:tcoPatch,point:tcoPoint,siem:tcoSiem,cats:toolCats,overlaps:overlaps,vendors:tv,paidPatch:paidPatch},
+    findTools:findTools,fixManual:fixManual,fixAuto:fixAuto,
+    maturity:maturity,dkFlags:dkFlags,pain:pain,route:route};
+}
+function meter(t){
+  var out='';
+  for(var i=1;i<=4;i++){out+='<i class="'+(i<=t?(t>=3?'hot':(t===2?'warm':'ok')):'')+'"></i>';}
+  return '<div class="meter">'+out+'</div>';
+}
+var WINDOW_TXT={week:'within one week',month:'within one month',quarter:'within one quarter',longer:'longer than one quarter'};
+
+function ftesStr(d){return (Math.round(d.ftes*10)/10).toLocaleString('en-US');}
+function claimCards(d){
+  var c=[];
+  c.push({tag:'Finding 1 · Attack surface¹',tier:d.tiers.foot,
+    gap:'Approximately <b>'+Math.round(d.eps).toLocaleString()+' endpoints</b> across '+d.types+' device classes'+(d.unpatchable?', including OT and legacy systems for which vendor patches may never be available. For those systems, configuration remediation is often the only practical way to reduce exposure':'')+'.',
+    promise:'<b>Modeled impact:</b> more than 30% reduction in addressable attack surface by correcting the misconfigurations that leave systems exposed.¹'});
+  var winGap=(A.window==='dk')?
+    'The time required to remediate a critical exposure is <b>not consistently measured</b>. Without measurement, critical issues may remain open for weeks or months.':
+    'Remediating a critical exposure currently takes <b>'+WINDOW_TXT[A.window]+'</b>'+(A.trend==='growing'?'. The findings backlog is growing, which extends this window over time':'')+'.';
+  c.push({tag:'Finding 2 · Exposure duration',tier:d.tiers.win,
+    gap:winGap,
+    promise:'<b>Modeled impact:</b> remediation cycles reduced to days. Comparable deployments report remediation times at least 50% shorter.²'});
+  var costGap=(A.handoffs==='unmapped')?
+    'The fix path has not been mapped; its cost is therefore unowned and unmeasured.':
+    'A typical fix crosses <b>'+({one:'one team',few:'two to three teams or tools',many:'four or more teams or tools'})[A.handoffs]+'</b>.';
+  c.push({tag:'Finding 3 · Remediation cost³',tier:d.tiers.cost,
+    gap:costGap+' At the estimated endpoint volume, clearing this workload manually represents approximately <b>'+ftesStr(d)+' FTEs of annual remediation capacity</b>.³',
+    promise:'<b>Modeled impact:</b> automation consolidates detection, correction, validation, and rollback into one workflow, reducing both labor per fix and coordination overhead.'});
+  var driftGap=({cont:'Remediated systems are continuously verified; residual drift risk is limited to coverage gaps.',
+    rescan:'Verification occurs at scan intervals. Drift arising between scans is not observed.',
+    audit:'Verification occurs at audit intervals, leaving extended periods in which reversed fixes go undetected.',
+    hardway:'There is no systematic verification that remediated systems remain remediated.'})[A.stays]+' '+
+    ({weekly:'Reported recurrence of reversed fixes is weekly.',monthly:'Reported recurrence of reversed fixes is monthly.',
+      rarely:'Reported recurrence is rare.',noidea:'The recurrence rate is not measured, which constitutes a monitoring gap: a control may appear complete after updates, re-images, or group changes have reversed it.'})[A.drift];
+  c.push({tag:'Finding 4 · Configuration drift',tier:d.tiers.drift,
+    gap:driftGap,
+    promise:'<b>Modeled impact:</b> continuous policy enforcement reapplies approved fixes when drift occurs; recurring drift is continuously detected and corrected.'});
+  if(d.tco.total>0){
+    var parts=[];
+    if(d.tco.scan)parts.push('vulnerability scanning: '+d.tco.vendors.scan.join(', ')+' (~'+money(d.tco.scan)+'/yr)');
+    if(d.tco.patch)parts.push('endpoint management beyond the native suite: '+d.tco.paidPatch.join(', ')+' (~'+money(d.tco.patch)+'/yr)');
+    if(d.tco.point)parts.push('point tools: '+d.tco.vendors.point.join(', ')+' (~'+money(d.tco.point)+'/yr)');
+    if(d.tco.siem)parts.push('analytics capacity: '+d.tco.vendors.siem.join(', ')+' (~'+money(d.tco.siem)+'/yr)');
+    c.push({tag:'Finding 5 · Tooling overlap⁴',tier:d.tiers.tool,
+      gap:'The find-to-fix pipeline spans <b>'+d.tco.cats+' tool categories</b>'+(d.tco.overlaps?', with overlapping coverage in '+d.tco.overlaps+' of them':'')+'. At benchmark rates, remediation-adjacent spend is approximately <b>'+money(d.tco.total)+' annually</b>: '+parts.join('; ')+'.',
+      promise:'<b>Modeled impact:</b> assess up to '+money(d.tco.total)+' per year for consolidation at contract renewal. No early termination is assumed.⁴'});
+  }
+  return c;
+}
+function money(n){return '$'+Math.round(n).toLocaleString('en-US');}
+function impactTable(d){
+  var rows=[
+    ['Addressable attack surface','~'+Math.round(d.eps).toLocaleString()+' endpoints','More than 30% lower¹'],
+    ['Critical remediation time',(A.window==='dk'?'Not currently measured':WINDOW_TXT[A.window]),'Days rather than '+(A.window==='week'?'weeks':'months')+'²'],
+    ['Manual remediation demand','~'+ftesStr(d)+' FTEs annually³','Substantially reduced'],
+    ['Configuration drift',(A.drift==='noidea'||A.stays==='hardway'?'Not currently measured':'Verified at '+({cont:'continuous',rescan:'scan',audit:'audit'}[A.stays]||'scan')+' intervals'),'Continuously detected and corrected']
+  ];
+  if(d.tco.total>0)rows.push(['Remediation-adjacent tooling spend','~'+money(d.tco.total)+'/yr across '+d.tco.cats+' categories'+(d.tco.overlaps?' ('+d.tco.overlaps+' overlapping)':''),'Evaluate consolidation at renewal⁴']);
+  var thS='text-align:left;padding:8px;border-bottom:2px solid var(--ink);font-family:Menlo,monospace;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent)';
+  return '<table style="width:100%;border-collapse:collapse;font-size:13.5px"><tr>'+
+    '<th style="'+thS+'">Measure</th>'+
+    '<th style="'+thS+'">Current state</th>'+
+    '<th style="'+thS+'">Modeled automated state</th></tr>'+
+    rows.map(function(r){return '<tr><td style="padding:8px;border-bottom:1px solid var(--hair)"><b>'+r[0]+'</b></td><td style="padding:8px;border-bottom:1px solid var(--hair)">'+r[1]+'</td><td style="padding:8px;border-bottom:1px solid var(--hair)">'+r[2]+'</td></tr>';}).join('')+'</table>';
+}
+var FOOTNOTES='¹ Remedio-reported customer outcomes; directional benchmark, to be substantiated per segment before external publication. '+
+  '² Field deployment data, including named CISO sources for alert-volume reduction (University of Kansas Health System, World Wide Technology); remediation-time reduction from Remedio case data. '+
+  '³ 1.36 remediation hours per endpoint per year (health-system field benchmark) ÷ 1,950 productive hours per FTE (37.5-hour week). '+
+  '⁴ Tooling benchmarks from field deal data: vulnerability scanning ~$13.60/endpoint/yr, endpoint management ~$20/endpoint/yr, point tools $25–75K/yr, and analytics capacity ~$1.80/endpoint/yr. Consolidation is modeled at contract renewal only.';
+function execSummary(d){
+  var gaps=[];
+  gaps.push('a large, configuration-dependent attack surface across approximately '+Math.round(d.eps).toLocaleString()+' endpoints');
+  if(d.tiers.cost>=2||d.tiers.win>=2)gaps.push('a manual remediation process that cannot clear the backlog economically or prevent issues from returning');
+  if(d.tiers.drift>=3)gaps.push('no reliable measurement of configuration drift');
+  if(d.tco.total>0&&d.tco.overlaps>0)gaps.push('approximately '+money(d.tco.total)+' in annual remediation-adjacent tooling spend with overlapping coverage');
+  var lead=(gaps.length>1)?'This assessment identifies <b>'+['one','two','three','four'][gaps.length-1]+' material gaps</b>: ':'This assessment identifies <b>one material gap</b>: ';
+  return lead+gaps.map(function(g,i){return (i+1)+') '+g;}).join('; ')+'. Based on the endpoint ranges provided and a conservative benchmark of 1.36 remediation hours per endpoint per year, clearing the current workload manually would require approximately <b>'+ftesStr(d)+' full-time equivalents annually</b>.³ Automation could materially reduce that burden by shrinking the addressable attack surface, accelerating remediation, and continuously correcting configuration drift.';
+}
+
+/* ============ results ============ */
+var LAST={};
+function verdictText(d){
+  if(d.findTools===0)return 'Neither discovery nor remediation is instrumented. The immediate priority is establishing reliable visibility across the endpoint footprint.';
+  if(d.fixAuto&&!d.fixManual)return 'Discovery and remediation are both instrumented. The remaining question is whether current automation can clear findings at the rate they are generated.';
+  var path=A.handoffs==='unmapped'?'follows an unmapped path':'crosses '+({one:'one team',few:'two to three teams or tools',many:'four or more teams or tools'})[A.handoffs];
+  var verification=({cont:'continuously',rescan:'at scan intervals',audit:'at audit intervals',hardway:'only after a failure'})[A.stays];
+  return '<b>Discovery is industrialized; remediation is not.</b> '+d.findTools+' product'+(d.findTools===1?'':'s')+' generate findings continuously, while closing one finding '+path+' and remediated state is verified '+verification+'. The difference accumulates as backlog and exposure time.';
+}
+function results(){
+  var d=derive();LAST=d;
+  document.getElementById('res_summary').innerHTML=execSummary(d);
+  document.getElementById('vs_find').textContent=d.findTools+' tool'+(d.findTools===1?'':'s');
+  document.getElementById('vs_find_k').innerHTML='dedicated to <b>discovering</b> problems'+(d.tco.total?' — approximately '+money(d.tco.scan+d.tco.siem)+'/yr in find-side spend':'')+'.';
+  document.getElementById('vs_fix').textContent=ftesStr(d)+' FTEs';
+  document.getElementById('vs_fix_k').innerHTML='of <b>annual manual capacity</b> required to close the modeled workload: '+Math.round(d.hours).toLocaleString()+' hours per year.³';
+  document.getElementById('res_verdict').innerHTML=verdictText(d);
+  document.getElementById('res_claims').innerHTML=claimCards(d).map(function(c){
+    return '<div class="claim"><span class="tag">'+c.tag+'</span>'+meter(c.tier)+'<p class="gap">'+c.gap+'</p><div class="promise">'+c.promise+'</div></div>';
+  }).join('');
+  document.getElementById('res_table').innerHTML=impactTable(d);
+  document.getElementById('res_note').innerHTML='These estimates use the endpoint ranges provided and a conservative field benchmark of 1.36 remediation hours per endpoint per year.³ They are directional, not a final business case. Replacing them with your ticket volume, handling time, remediation SLA, and recurrence data will produce a more precise estimate.';
+  document.getElementById('res_foot').textContent=FOOTNOTES;
+  renderSecondary(d.route);
+}
+function renderSecondary(route){
+  document.getElementById('paths_secondary').innerHTML=
+    '<p style="font-family:Menlo,monospace;font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Also available</p>'+
+    '<p style="font-size:13.5px;margin-bottom:10px"><a href="#" onclick="alert(\'CTA stub (benchmark report): captures email + content consent, sends industry benchmark when published.\');return false" style="color:var(--accent-dk);font-weight:700">Get the industry benchmark report</a> — these answers, anonymized, feed a cross-industry remediation benchmark. Leave an email and receive yours against your segment. Contact limited to what you request.</p>'+
+    '<p style="font-size:13.5px"><a href="#" onclick="alert(\'CTA stub (webinar): registers for the technical session.\');return false" style="color:var(--accent-dk);font-weight:700">Technical session: remediation automation in practice</a> — 45 minutes on dependency mapping, rollback, and drift prevention, with live Q&A.</p>';
+}
+
+/* ============ print ============ */
+function printSnapshot(){
+  var d=LAST.eps!==undefined?LAST:derive();
+  var today=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  var cards=claimCards(d).map(function(c){
+    return '<div class="claim"><span class="tag">'+c.tag+'</span><p class="gap">'+c.gap+'</p><div class="promise">'+c.promise+'</div></div>';
+  }).join('');
+  document.getElementById('report').innerHTML=
+    '<div class="rephead"><div class="repkick">Security gap and remediation model · '+today+'</div>'+
+    '<h1>Security gap assessment</h1>'+
+    '<p>~'+Math.round(d.eps).toLocaleString()+' endpoints · '+d.types+' device classes'+(d.unpatchable?' · includes OT/legacy systems':'')+'</p></div>'+
+    '<h2>Executive summary</h2>'+
+    '<p>'+execSummary(d)+'</p>'+
+    '<h2>The find/fix imbalance</h2><p>'+verdictText(d)+'</p>'+
+    '<h2>Current-state findings</h2><div class="claims">'+cards+'</div>'+
+    '<h2>Estimated business impact</h2>'+impactTable(d)+
+    '<h2>Assumptions</h2><p>These estimates use the endpoint ranges provided and a conservative field benchmark of 1.36 remediation hours per endpoint per year.³ They are directional, not a final business case. Replacing these assumptions with ticket volume, handling time, remediation SLA, and recurrence data will produce a more precise estimate.</p>'+
+    '<h2>Recommended next step</h2><p>Validate the model using actual operational data. In a 45-minute working session, the benchmark assumptions are replaced with console and ticketing data, current remediation cost is quantified, and the output is a defensible business case.</p>'+
+    '<p style="font-size:10px;color:#6A7280;margin-top:4mm">'+FOOTNOTES+'</p>'+
+    '<div class="foot">remedio.io · security gap assessment</div>';
+  window.print();
+}
+</script>
+</body>
+</html>
