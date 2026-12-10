@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shleima question review</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="A phone-friendly review of a workshop questionnaire, question by question. Each card has a Before and After switch showing the original wording and the recommended wording, with what changed and why, backed by survey research. Each question is traced to one of the program's own goals, with a coverage table of goals versus questions before and after. Filters show reworded, removed, moved and new questions. Similar to a survey redesign brief or tracked-changes review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, a review read on a phone: calm, exact, one thumb
+   IDEA a tracked-changes stack of question cards, each with its own before/after switch
+   PICTURE the question itself rendered as the participant sees it, flipping between versions
+   COLOUR white ground, Shleima slate teal leading, gold for "after", muted red for removed
+   TYPE Frank Ruhl Libre + Assistant (both cover Hebrew for a later translation)
+   LAYOUT one 640px column; sticky bar with the global switch and filters */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f181b);--ink:light-dark(#18272d,#e6eef0);--mute:light-dark(#55666c,#9fb1b6);--teal:light-dark(#23434f,#8cc3cf);--gold:light-dark(#9a6716,#e0a948);--goldbg:light-dark(#fbf2e2,#2a2416);--red:light-dark(#a3372b,#f08a7d);--redbg:light-dark(#fbeceb,#2c1a18);--panel:light-dark(#eef3f1,#162428);--line:light-dark(#d6e0de,#2a3b40);--deep:light-dark(#23434f,#16323b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Assistant,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,7vw,42px)}
+h2{font-size:24px;margin:30px 0 10px;color:var(--teal)}
+p{margin:0 0 10px}
+a{color:var(--teal)}
+.col{max-width:680px;margin:0 auto;padding:0 max(16px,4vw)}
+.top{background:var(--deep);color:#fff;padding:28px 0 24px}
+.top p{color:#d6e4e7}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.tally div{background:#ffffff14;border-radius:10px;padding:8px 10px}
+.tally b{display:block;font:700 28px "Frank Ruhl Libre",serif;color:#f3c879}
+.tally span{font-size:13.5px;color:#d6e4e7}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.bar .col{display:flex;flex-direction:column;gap:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:var(--bg);color:var(--ink);font:700 16px Assistant,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+.seg button:focus-visible,.chips button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips button{flex:none;min-height:38px;padding:4px 13px;border-radius:19px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14.5px Assistant,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+.card{border:1px solid var(--line);border-radius:16px;margin:14px 0;overflow:hidden}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px 0}
+.tag{font:700 12.5px Assistant,sans-serif;padding:2px 9px;border-radius:10px;white-space:nowrap}
+.t-reworded{background:var(--goldbg);color:var(--gold)}.t-removed{background:var(--redbg);color:var(--red)}.t-new{background:var(--panel);color:var(--teal)}.t-moved{background:var(--panel);color:var(--mute)}.t-kept{background:var(--panel);color:var(--mute)}
+.where{font-size:13.5px;color:var(--mute)}
+.mini{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;margin:10px 14px 0}
+.mini button{flex:1;min-height:38px;border:0;background:var(--bg);color:var(--mute);font:700 14.5px Assistant,sans-serif;cursor:pointer}
+.mini button[aria-pressed=true].b{background:var(--panel);color:var(--ink)}
+.mini button[aria-pressed=true].a{background:var(--goldbg);color:var(--gold)}
+.mini button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.q{margin:10px 14px 0;padding:14px;border-radius:12px;background:var(--panel)}
+.q.after{background:var(--goldbg)}
+.q .txt{font-weight:600;font-size:17px;line-height:1.4;margin-bottom:8px}
+.q .sub{font-size:14px;color:var(--mute);margin-bottom:8px}
+.sc{display:grid;gap:3px}.sc i{aspect-ratio:1;border:1.4px solid var(--mute);border-radius:50%;display:grid;place-items:center;font:600 12px Assistant,sans-serif;font-style:normal;color:var(--mute);max-width:34px}
+.ends{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute);margin-top:3px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}.opts span{border:1.4px solid var(--mute);border-radius:16px;padding:3px 11px;font-size:14px}
+.ln{border-bottom:1.4px solid var(--mute);height:24px}
+.gone{color:var(--red);font-weight:700;font-size:15px}
+.spoken{font-style:italic}
+.struck{opacity:.55}.struck .txt{text-decoration:line-through;text-decoration-color:var(--red)}
+.why{padding:12px 14px 14px;font-size:15.5px}
+.why b{color:var(--teal)}
+.why .src{font-size:13.5px;color:var(--mute);margin-top:4px}
+.later li{margin-bottom:8px}
+.goal{margin:12px 14px 0;padding:10px 12px;border-left:3px solid var(--teal);background:var(--panel);border-radius:0 10px 10px 0;font-size:14.5px;line-height:1.45}
+.goal .gl{font:700 12px Assistant,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.goal .gn{font-weight:700;color:var(--teal)}
+.goal q{font-style:italic;color:var(--mute)}
+.goal.nog{border-left-color:var(--red)}.goal.nog .gn{color:var(--red)}
+.cov{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+.cov th{text-align:left;font:700 12.5px Assistant,sans-serif;color:var(--mute);padding:6px 4px;border-bottom:1px solid var(--line)}
+.cov th.n,.cov td.n{text-align:center;width:58px}
+.cov td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.cov tr.go{cursor:pointer}.cov tr.go:hover td{background:var(--panel)}
+.cov tr[aria-current=true] td{background:var(--goldbg)}
+.cov .src2{display:block;font-size:12.5px;color:var(--mute)}
+.cov .zero{color:var(--red);font-weight:700}
+.cov .up{color:var(--gold);font-weight:700}
+.gfilt{font-size:14px;color:var(--mute);margin:10px 0 0}
+.note{background:var(--panel);border-radius:12px;padding:12px 14px;font-size:15.5px}
+.foot{font-size:13.5px;color:var(--mute);padding:20px 0 40px}
+.foot li{margin-bottom:4px}
+@media(prefers-reduced-motion:no-preference){.q{transition:background .2s}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="col">
+  <h1>Better questions for the Shleima packet</h1>
+  <p style="margin-top:10px">Every question in Shleima's current packet, traced to one of Shleima's own goals. Flip any card between Before and After to see what changes, which goal it serves, what it measures, and why.</p>
+  <div class="tally" id="tally"></div>
+ </div>
+</header>
+<div class="bar">
+ <div class="col">
+  <div class="seg" role="group" aria-label="Show all cards as"><button id="allB" aria-pressed="false">All before</button><button id="allA" aria-pressed="true">All after</button></div>
+  <div class="chips" id="filters" role="group" aria-label="Filter"></div>
+ </div>
+</div>
+<main class="col">
+ <h2>The rules behind these changes</h2>
+ <div class="note">
+  <p><b>Every question serves one of Shleima's goals.</b> If it doesn't, it goes. The goal and what the question measures are shown on every card.</p>
+  <p><b>Measure one person, three times.</b> The same few questions about the same person at the start, at the end, three weeks later and three months later. That is the evidence of change.</p>
+  <p><b>Ask before things in advance.</b> Asking at the end how you felt at the start is biased, because people tend to work backward from how they feel now.</p>
+  <p><b>Don't lead.</b> Drop statements whose expected answer is obvious, and say plainly that "no change" is a good answer.</p>
+  <p style="margin:0"><b>One idea per question, 0 to 10, ends labelled.</b> Easier to answer, easier to translate, and the same on paper and phone.</p>
+ </div>
+
+ <h2>Shleima's goals, and the questions that measure each</h2>
+ <p style="font-size:15.5px">Each goal is one of Shleima's stated goals or Year 1 targets. The numbers count the questions that measure it, in the current packet and in this draft. Tap a goal to see only its cards.</p>
+ <table class="cov" id="cov"></table>
+ <p class="gfilt" id="gfilt" hidden></p>
+ <div id="list"></div>
+
+
+
+ <div class="foot">
+  <p><b>Sources</b> (checked 10 Dec 2026)</p>
+  <ul>
+   <li><a href="https://en.wikipedia.org/wiki/Feeling_thermometer">Feeling thermometer</a>: the standard warm-to-cold rating used in polarization research.</li>
+   <li><a href="https://anderson-review.ucla.edu/reducing-partisan-hostility-can-be-surprisingly-simple/">Stanford Strengthening Democracy megastudy</a>: 25 interventions, over 32,000 people. Most lowered animosity, but effects had faded substantially two weeks later, and few changed behavior-related attitudes.</li>
+   <li><a href="https://www.psychologicalscience.org/news/releases/reappraisal-defuses-strong-emotional-responses-to-israel-palestine-conflict.html">Halperin and colleagues, Israeli reappraisal study</a>: training plus three text reminders in a week; less anger toward the other side, still visible five months later.</li>
+   <li><a href="https://jewishlink.news/first-ever-israel-unity-index-released/">Gesher, Israel Unity Index</a>: "I fully respect Jews from all aspects of society, even when I don't agree with them."</li>
+   <li><a href="https://pages.vassar.edu/lli/files/2026/08/3-Participant-Guide-DWS.pdf">Braver Angels, Depolarizing Within guide</a>: noticing your own contempt toward the other side.</li>
+   <li><a href="https://bps.org.uk/psychologist/recognising-complexity-intergroup-relations">Multiple categorization research</a>: seeing someone in more than one category reduces bias.</li>
+   <li><a href="https://www.cambridge.org/core/product/22A263E738B4718273BE92A52D2582ED/core-reader">Harteveld and colleagues, nine-country study</a>: measures social avoidance alongside feelings.</li>
+   <li><a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4870298/">Study of retrospective "then" questions</a>: people reconstruct their starting point from how they feel now.</li>
+   <li><a href="https://braverangels.org/wp-content/uploads/2019/11/BA-Program-Evaluation-10-19.pdf">Braver Angels program evaluation</a>: 1 to 10 items with labelled ends; mostly post-only, no follow-up.</li>
+   <li><a href="https://www.brown.edu/index%2ephp/news/2021-07-01/blair">Brown University study of Braver Angels workshops</a>: hostility fell 22% a week later; some effects had worn off by six months.</li>
+   <li><a href="https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions">If-then plans</a>: medium-to-large effect on reaching goals across 94 studies (d = .65).</li>
+   <li><a href="https://www.imd.org/ibyimd/innovation/nps-a-somewhat-useful-metric-not-a-magic-wand/">Limits of the recommend score</a>: discards information and does not reliably predict outcomes.</li>
+  </ul>
+  <p>Based on the four-page packet David shared on 8 Dec, and Shleima's stated goals and Year 1 targets from the engagement notes and meeting notes (Nov 25 to Dec 3). Still to check: the resources Shleima shared in the WhatsApp group, once the archive is in.</p>
+ </div>
+</main>
+<script>
+{
+const S={
+ therm:["Feeling thermometer","https://en.wikipedia.org/wiki/Feeling_thermometer"],
+ stan:["Stanford megastudy","https://anderson-review.ucla.edu/reducing-partisan-hostility-can-be-surprisingly-simple/"],
+ hart:["Nine-country study","https://www.cambridge.org/core/product/22A263E738B4718273BE92A52D2582ED/core-reader"],
+ then:["Retrospective questions study","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4870298/"],
+ ba:["Braver Angels evaluation","https://braverangels.org/wp-content/uploads/2019/11/BA-Program-Evaluation-10-19.pdf"],
+ brown:["Brown University study","https://www.brown.edu/index%2ephp/news/2021-07-01/blair"],
+ ii:["If-then plans research","https://cancercontrol.cancer.gov/brp/research/constructs/implementation-intentions"],
+ nps:["Recommend score limits","https://www.imd.org/ibyimd/innovation/nps-a-somewhat-useful-metric-not-a-magic-wand/"],
+ halp:["Israeli reappraisal study","https://www.psychologicalscience.org/news/releases/reappraisal-defuses-strong-emotional-responses-to-israel-palestine-conflict.html"],
+ gesher:["Gesher Israel Unity Index","https://jewishlink.news/first-ever-israel-unity-index-released/"],
+ dw:["Braver Angels Depolarizing Within","https://pages.vassar.edu/lli/files/2026/08/3-Participant-Guide-DWS.pdf"],
+ mc:["Multiple categorization research","https://bps.org.uk/psychologist/recognising-complexity-intergroup-relations"]};
+const s5=(a,z)=>({t:"s5",a,z}),s10=(a,z)=>({t:"s10",a,z});
+const G={
+ reach:["Count every participant once","1,000 unique participants in Year 1, 300 of them from workshops","Year 1 workbook"],
+ newu:["Reach people new to unity work","50% new to unity work","Year 1 workbook"],
+ edges:["Reach people at the edges","People at the ideological edges, who would never join unity work, become active in it","Stated goal"],
+ mission:["Oppose the opinion, not the person","Strongly oppose an opinion without opposing the person who holds it","Shleima's mission line"],
+ contempt:["Less contempt, more closeness","Less contempt, more emotional closeness","Stated goal"],
+ disagree:["Not less disagreement","...not less disagreement","Stated goal"],
+ learned:["Learned the Pause","75% learned / believe / practiced","Year 1 workbook"],
+ believe:["Believe it helps","75% learned / believe / practiced","Year 1 workbook"],
+ practiced:["Practiced the Pause","Notice when something gets under your skin, then pause. \"That's all of Shleima.\"","Stated goal"],
+ lasting:["Still practicing at 3 months","40% still practicing at 3 months","Year 1 workbook"],
+ active:["Become active, then handed on","Become active in unity work, then handed on to partner organizations; is One Step Closer an entry point or the follow-up?","Stated goals"],
+ quality:["Make each workshop better","Programs on repeat, better each round","The plan agreed with David, Dec 1"],
+ none:["No Shleima goal","Not tied to any of Shleima's stated goals",""]};
+const Q=[
+ {w:"End of the packet, asked once",st:"new",g:"reach",m:"One record per person: the unique ID that links the start, end, 3-week and 3-month answers, and the contact for every follow-up.",b:{q:"No name, contact or number on any page.",t:"none"},cb:"none",a:{q:"Your name",t:"line",q2:"Your email (or a phone number, if you don't use email)",sub:"Asked once, on the last page. We use it only to send your Shleima reminders and check-ins. The workshop is added from the QR link, or written on the front of paper packets when they're entered."},what:"Name and email become the unique ID and the contact, asked at the end.",why:"Shleima's first stated target counts unique people, and the same person can come to more than one workshop. Email is what makes a person unique and what lets Shleima follow up, so it does both jobs at once. Asking at the end means the honest answers come first, and the contact comes once people have seen the value. Phone is the fallback for Haredi participants without email."},
+ {w:"Before we begin",st:"reworded",g:"newu",m:"The share of each workshop that is new to unity work. Target: half.",b:{q:"How important is unity to you?",...s5("Low","High")},cb:"none",a:{q:"In the last two years, have you taken part in any program about unity or dialogue between groups in Israel?",t:"opts",o:["Yes","No","Not sure"]},what:"Replaced. The importance question becomes the \"new to unity work\" question.",why:"Raising how much people value unity isn't one of Shleima's goals, and many people are sent by work, so the answer only describes the room. The stated target is 50% new to unity work, and nothing in the packet asked it. This question does, and the two-year line matches the definition of \"new\" suggested in the plan."},
+ {w:"Before we begin",st:"removed",g:"none",m:"Nothing Shleima aims to change.",b:{q:"Where are we holding as a country on unity?",...s5("Low","High")},cb:"none",what:"Dropped.",why:"None of Shleima's goals is about the country as a whole, and a view of the whole country won't move in one evening. It also wasn't asked again, so it can't show change."},
+ {w:"Before we begin",st:"moved",g:"disagree",m:"Not scored. It sets up the idea that disagreement is welcome.",ca:false,b:{q:"Unity means everyone having the same opinions or values.",t:"opts",o:["Agree","Disagree"]},cb:"none",a:{q:"To start us off: does unity mean everyone having the same opinions?",sub:"Said aloud by the facilitator. Not scored.",t:"spoken"},what:"Becomes a spoken opener instead of a scored question.",why:"Almost everyone ticks Disagree, so as data it measures nothing. As an opener it tells the room what makes Shleima different: nobody is asked to change their views. The new disagreement question further down is what measures that."},
+ {w:"Before we begin",st:"removed",g:"none",m:"Nothing Shleima aims to change.",b:{q:"Our national division is:",t:"opts",o:["Mostly emotional","Mostly intellectual","Both","Neither"]},cb:"none",what:"Dropped.",why:"It doesn't serve any of Shleima's goals and isn't used anywhere else. The options are also hard to read: \"both\" and \"neither\" can mean very different things."},
+ {w:"Moved from the feedback page to the start",st:"moved",g:"edges",m:"How strongly people hold their views, to see whether Shleima reaches people at the edges, and whether they benefit as much as others.",b:{q:"Think about how you generally felt BEFORE today's workshop. I hold strong convictions about political, religious, or social issues.",...s5("Strongly disagree","Strongly agree")},a:{q:"How strongly do you hold your political, religious or social views?",...s10("Not strongly","Very strongly")},what:"Asked at the start, about now, on 0 to 10.",why:"Shleima aims to reach people at the ideological edges. This is the closest measure that doesn't ask anyone to place themselves on a political map. Asking it at the start avoids the bias of asking at the end how you felt at the start.",src:["then"]},
+ {w:"Moved from the feedback page to the start",st:"moved",g:"contempt",m:"How strongly someone usually reacts, as a starting point for the change in contempt.",b:{q:"When I encounter a belief I strongly oppose, I often experience a strong emotional reaction.",...s5("Strongly disagree","Strongly agree")},a:{q:"When you hear a view you strongly oppose, how strongly do you usually react?",...s10("Hardly at all","Very strongly")},what:"Asked at the start, as a direct question on 0 to 10.",why:"The Pause starts with noticing when something gets under your skin. Knowing who reacts strongly at the start shows whether the Pause helps most the people who need it most.",src:["then"]},
+ {w:"Moved from the feedback page to the start",st:"reworded",g:"edges",m:"How open people are at the start, which matters when many are sent by work rather than choosing to come.",b:{q:"I am open to examining my reactions without changing my beliefs.",...s5("Strongly disagree","Strongly agree")},a:{q:"How willing are you to look closely at your own reactions to people you disagree with?",...s10("Not willing","Very willing")},what:"Asked at the start; \"without changing my beliefs\" removed.",why:"It asked two things at once. Openness at the start also shows whether Shleima is reaching people who wouldn't normally come, which is the point of reaching the edges. The \"without changing my beliefs\" reassurance belongs in the facilitator's opener."},
+ {w:"Before we begin",st:"moved",g:"contempt",m:"Fixes one real person, so every before-and-after question is about the same relationship.",ca:false,cb:"none",b:{q:"(Page 3) Relationship:",t:"opts",o:["Family","Friend","Neighbor","Coworker","Other ____"]},a:{q:"Think of one real person whose political, religious or deeply held values you strongly oppose. Keep them in mind for the whole workshop. No names. This person is my:",t:"opts",o:["Family member","Friend","Neighbor","Coworker","Other"]},what:"Chosen at the start, and the same person is used in every exercise.",why:"Shleima's goal is about real relationships. In the current packet, page 1 and page 3 can be two different people, so the before and after don't line up."},
+ {w:"Parts of Them",st:"removed",g:"mission",m:"Measured better by the before-and-after questions.",b:{q:"When you think of this person again, did anything change?",t:"opts",o:["Yes","No","Not sure"],sub:"What did you notice? ________"},what:"Dropped; the real change is measured by the before and after.",why:"It comes before the Pause has been taught, and yes or no can't show how much changed. The \"whole person\" question below measures this part of the mission directly."},
+ {w:"Before and after, asked twice",st:"reworded",g:"contempt",m:"Warmth toward the person, start and end. It should rise.",b:{q:"How strong is your negative emotional reaction toward this person?",...s5("Low","High")},a:{q:"How warm or cold do you feel toward this person right now?",...s10("Very cold","Very warm")},what:"Replaced by a warm-to-cold scale.",why:"\"More emotional closeness\" is Shleima's stated goal. The warm-to-cold \"feeling thermometer\" is the standard measure of it in polarization research, so Shleima's results can be compared with published studies.",src:["therm","stan"]},
+ {w:"Before and after, asked twice",st:"reworded",g:"contempt",m:"Respect for the person, start and end. It should rise while disagreement stays the same.",b:{q:"How much contempt or disdain do you feel toward them?",...s5("Low","High")},a:{q:"I can disagree strongly with this person and still respect them.",...s10("Not at all true","Completely true")},what:"Kept as a contempt measure, reworded as respect.",why:"\"Less contempt\" is a stated goal, so it has to stay. Contempt is the absence of respect, and asking about respect is easier to answer honestly and to translate than \"contempt or disdain\". It also keeps disagreement in the sentence. Gesher's Israel Unity Index uses a very similar line.",src:["gesher","dw"]},
+ {w:"Before and after, asked twice",st:"reworded",g:"mission",m:"Seeing the person apart from their opinion: the mission itself.",b:{q:"How easy is it to think about them without focusing only on the belief you oppose?",...s5("Low","High")},a:{q:"How much can you see the whole person, not only the belief you oppose?",...s10("Not at all","Completely")},what:"Same idea, said directly.",why:"This is the closest question to Shleima's mission, opposing the opinion without opposing the person. \"Without focusing only on\" was a double negative that's easy to misread. Seeing someone as more than one category is also what the Parts of Them exercise trains.",src:["mc"]},
+ {w:"Before and after, asked twice",st:"kept",g:"contempt",m:"Closeness despite disagreement, start and end.",b:{q:"How connected do you feel to them, despite the disagreement?",...s5("Low","High")},a:{q:"How connected do you feel to this person, despite the disagreement?",...s10("Not at all","Very")},what:"Same wording, now 0 to 10 with both ends labelled.",why:"It matches \"more emotional closeness, not less disagreement\" almost word for word. The wider scale gives room to show small shifts."},
+ {w:"Before and after, asked twice",st:"new",g:"disagree",m:"How strongly they disagree with the person's view, start and end. It should stay about the same.",b:null,a:{q:"How strongly do you disagree with this person's view?",...s10("Hardly at all","Completely")},what:"New question.",why:"This is the question that proves Shleima's claim. If warmth and respect rise while disagreement stays put, Shleima has done what it says: less contempt, not less disagreement. Without it, a funder could read the results as people being talked out of their views."},
+ {w:"Before and after, asked twice",st:"new",g:"contempt",m:"Willingness to talk, a step closer to behavior than feelings.",b:null,a:{q:"How willing would you be to have a calm conversation with this person in the next month?",...s10("Not at all","Very willing")},what:"New question.",why:"Warmer feelings don't always change what people do. In the Stanford megastudy, most ways of reducing animosity didn't change behavior-related attitudes. Willingness to talk is closer to what Shleima wants to see in real relationships.",src:["hart","stan"]},
+ {w:"Before and after",st:"kept",g:"practiced",m:"Used in the exercise, and shows Shleima the most common triggers.",b:{q:"My Shleima Moment: what negative thought or feeling becomes loudest when you think about their belief?",t:"line"},a:{q:"When I think about their belief, the thought or feeling that gets loudest is: (optional)",t:"line"},what:"Kept, marked optional.",why:"This is the \"notice\" half of the Pause done for real, which counts toward \"practiced\". Optional, so nobody stalls on it."},
+ {w:"Before and after",st:"reworded",g:"contempt",m:"Not a question. It keeps the before-and-after honest.",ca:false,cb:"none",b:{q:"BEFORE and AFTER ratings side by side in one table.",t:"none",sub:"The before answers are in view while filling in the after."},a:{q:"After ratings on a later page, or a later phone screen.",t:"none",sub:"The first answers are out of sight."},what:"Before and after separated.",why:"Seeing your first answers next to blank ones invites you to show a change. Separating them keeps the evidence for \"less contempt\" believable."},
+ {w:"Before and after",st:"reworded",g:"contempt",m:"In their own words, what changed, if anything.",b:{q:"Complete the AFTER ratings above. Then describe any change, or write \"no change.\"",t:"line"},a:{q:"What, if anything, is different now? \"Nothing changed\" is a useful answer too.",t:"line"},what:"Says plainly that no change is welcome.",why:"Lowering the pressure to report a change keeps answers honest, which makes real changes more believable."},
+ {w:"Workshop feedback",st:"new",g:"learned",m:"Whether they can name the Pause. Counts toward the 75% \"learned\" target.",b:null,a:{q:"Which of these is the Shleima Pause?",t:"opts",o:["Notice when something gets under my skin, then pause","Stay calm and change the subject","Find something we agree on"]},what:"New question.",why:"The stated target is 75% learned, believe and practiced, but nothing in the packet checks \"learned\". A one-tap check works the same on paper and phone, and the wrong answers are things people often confuse with the Pause."},
+ {w:"Workshop feedback",st:"reworded",g:"believe",m:"How useful they expect the Pause to be. Counts toward \"believe\".",b:{q:"I understand how to practice the Shleima Pause on my own.",...s5("Not at all","Very much")},a:{q:"How useful do you think the Pause will be for you, with people you disagree with?",...s10("Not useful","Very useful")},what:"Asks whether they believe it will help them.",why:"The old wording measured understanding, which the new \"which is the Pause\" question now checks. This one measures the \"believe\" part of the target, on a neutral 0 to 10 scale rather than a statement that invites agreement."},
+ {w:"Workshop feedback",st:"removed",g:"believe",m:"Replaced by the neutral usefulness question.",b:{q:"I can see how the Pause could help me relate differently to someone whose beliefs I oppose.",...s5("Not at all","Very much")},what:"Dropped.",why:"It is phrased so the expected answer is yes. The usefulness question above asks the same thing without leading, and the before and after shows whether it actually helped."},
+ {w:"Workshop feedback",st:"removed",g:"none",m:"Agreement with Shleima's theory, not a result.",b:{q:"I can see how practicing the Pause in individual relationships could contribute to greater unity in our country.",...s5("Not at all","Very much")},cb:"none",what:"Dropped.",why:"None of Shleima's targets is about believing the theory. Agreeing with the program's theory isn't evidence that it works, and people tend to agree with statements put to them by the organizers."},
+ {w:"Workshop feedback",st:"reworded",g:"quality",m:"What to keep and what to fix in the next workshop.",b:{q:"What was most helpful, or what would make this more useful?",t:"line"},a:{q:"What was most useful today?",t:"line",q2:"What is one thing we should change?"},what:"Split into two questions.",why:"One question asked two things, so most people answer only the easier, positive half. A direct question about what to change gets more honest criticism, which is what improving the workshop each round needs."},
+ {w:"Workshop feedback",st:"new",g:"practiced",m:"A specific plan for using the Pause with this person.",b:null,a:{q:"My plan: when I next ________ (see, hear or talk with this person), I will ________.",t:"line"},what:"New if-then plan.",why:"\"Practiced\" should mean outside the room too. Writing a specific \"when this happens, I will do that\" plan had a medium-to-large effect on reaching goals across 94 studies. The 3-week check-in can then ask whether they did it.",src:["ii"]},
+ {w:"Workshop feedback",st:"new",g:"quality",m:"One number for comparing workshops and facilitators.",b:null,a:{q:"How likely are you to recommend this workshop to a friend?",...s10("Not likely","Very likely")},what:"New recommend score.",why:"Useful for comparing workshops. It has known limits, so report it next to the before and after change, never instead of it.",src:["nps"]},
+ {w:"Workshop feedback",st:"new",g:"edges",m:"Which communities each workshop reaches.",b:null,a:{q:"How do you describe yourself? (optional)",t:"opts",o:["Haredi","Dati Leumi","Masorti","Hiloni","Other","Prefer not to say"]},what:"New optional background question.",why:"Shows whether Shleima reaches beyond the communities that already do unity work. Kept optional, at the end, and separate from the answers about the person, so nobody feels profiled."},
+ {w:"End of the packet",st:"reworded",g:"lasting",m:"Who signs up for practice reminders, which is what makes the Pause last.",b:{q:"QR code to the One Step Closer WhatsApp buddy program.",t:"none"},cb:"active",a:{q:"Want a short reminder to use the Pause? Join One Step Closer: a message on day 1, day 3 and day 7.",t:"opts",o:["Yes, use my contact details","Scan the QR","No thanks"]},what:"The QR becomes a practice reminder, with a paper option.",why:"In an Israeli study, people trained to reframe their anger who then got three text reminders in one week still showed the effect five months later. Without reminders, most one-session effects had faded two weeks later in the Stanford megastudy. This also answers Shleima's open question: One Step Closer works as the follow-up to the workshop.",src:["halp","stan"]},
+ {w:"End of the packet",st:"new",g:"active",m:"Who wants a next step with a partner group.",b:null,a:{q:"Would you like to hear about a next step with one of our partner groups?",t:"opts",o:["Yes","No"]},what:"New question.",why:"Shleima wants people who would never join unity work to become active in it and get handed on to partners. Nothing in the packet offers or records that step."},
+ {w:"Three weeks later",st:"new",g:"lasting",m:"Whether the change held, and whether they used the Pause.",b:null,a:{q:"Sent to the email or phone from the last page.",t:"none",sub:"3 weeks: warm-cold, respect, disagreement and willingness to talk about the same person, plus \"In the last week, did you use the Pause? Tell us one time.\" By WhatsApp link or a 2-minute call."},what:"New follow-up.",why:"Feelings measured on the night fade. A Brown University study of Braver Angels workshops found effects a week later, but some had worn off by six months. The 3-week check shows what lasted.",src:["brown","stan"]},
+ {w:"Three months later",st:"new",g:"lasting",m:"The 40% \"still practicing at 3 months\" target, and any next step taken.",b:null,a:{q:"In the last week, did you use the Pause? Tell us one time.",t:"line",q2:"Since the workshop, have you taken part in anything else about unity or dialogue?"},what:"New 3-month check-in.",why:"The stated target is 40% still practicing at 3 months, and there was no way to measure it. Two questions by WhatsApp or phone. The second shows whether people became active, which is the rest of his goal.",src:["halp"]}
+];
+const LBL={reworded:"Reworded",removed:"Removed",new:"New",moved:"Moved",kept:"Kept"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const view=Q.map(()=>"a");let filt="all",gf=null;
+Q.forEach(q=>{if(q.cb===undefined)q.cb=q.b?q.g:"none";if(q.ca===undefined)q.ca=!!q.a&&q.a.t!=="spoken";});
+function goalBox(q){const g=G[q.g];if(q.g==="none")return `<div class="goal nog"><div class="gl">Shleima goal</div><span class="gn">None.</span> ${esc(g[1])}.</div>`;
+ return `<div class="goal"><div class="gl">Shleima goal</div><span class="gn">${esc(g[0])}</span> <q>${esc(g[1])}</q> <span style="color:var(--mute)">(${esc(g[2])})</span><div style="margin-top:6px"><span class="gl">Measures</span><br>${esc(q.m)}</div></div>`}
+function cov(){const keys=Object.keys(G).filter(k=>k!=="none");
+ const nb=k=>Q.filter(q=>q.b&&q.cb===k).length,na=k=>Q.filter(q=>q.a&&q.ca&&q.g===k).length;
+ document.getElementById("cov").innerHTML=`<tr><th>Goal</th><th class="n">Before</th><th class="n">After</th></tr>`+keys.map(k=>{const b=nb(k),a=na(k);return `<tr class="go" data-g="${k}" tabindex="0" aria-current="${gf===k}"><td><b>${esc(G[k][0])}</b><span class="src2">${esc(G[k][2])}</span></td><td class="n ${b?"":"zero"}">${b}</td><td class="n ${a>b?"up":""}">${a}</td></tr>`}).join("");
+ const gfe=document.getElementById("gfilt");if(gf){gfe.hidden=false;gfe.innerHTML=`Showing cards for <b>${esc(G[gf][0])}</b>. <a href="#" id="gclear">Show all</a>`}else gfe.hidden=true;}
+function draw(v){
+ if(!v)return `<div class="q after"><div class="gone">Removed in the new version</div></div>`;
+ let h=`<div class="txt${v.t==="spoken"?" spoken":""}">${esc(v.q)}</div>`;
+ if(v.t==="s5"||v.t==="s10"){const n=v.t==="s5"?[1,2,3,4,5]:[0,1,2,3,4,5,6,7,8,9,10];h+=`<div class="sc" style="grid-template-columns:repeat(${n.length},minmax(0,1fr))">${n.map(i=>`<i>${i}</i>`).join("")}</div><div class="ends"><span>${n[0]} ${esc(v.a)}</span><span>${n[n.length-1]} ${esc(v.z)}</span></div>`}
+ if(v.t==="opts")h+=`<div class="opts">${v.o.map(o=>`<span>${esc(o)}</span>`).join("")}</div>`;
+ if(v.t==="line")h+=`<div class="ln"></div>`;
+ if(v.q2)h+=`<div class="txt" style="margin-top:12px">${esc(v.q2)}</div><div class="ln"></div>`;
+ if(v.sub)h+=`<div class="sub" style="margin:8px 0 0">${esc(v.sub)}</div>`;
+ return h}
+function card(q,i){
+ const side=view[i],v=side==="b"?q.b:q.a;
+ let body;
+ if(side==="b"&&!q.b)body=`<div class="q"><div class="gone" style="color:var(--mute)">Not in the current packet</div></div>`;
+ else if(side==="a"&&!q.a)body=`<div class="q after"><div class="gone" style="margin-bottom:8px">Removed in the new version</div><div class="struck">${draw(q.b)}</div></div>`;
+ else body=`<div class="q ${side==="a"?"after":""}">${draw(v)}</div>`;
+ const src=(q.src||[]).map(k=>`<a href="${S[k][1]}">${S[k][0]}</a>`).join(" · ");
+ return `<article class="card" data-st="${q.st}"><div class="ch"><span class="where">${esc(q.w)}</span><span class="tag t-${q.st}">${LBL[q.st]}</span></div>
+ <div class="mini" role="group" aria-label="Version"><button class="b" data-i="${i}" data-s="b" aria-pressed="${side==="b"}">Before</button><button class="a" data-i="${i}" data-s="a" aria-pressed="${side==="a"}">After</button></div>
+ ${body}${goalBox(q)}<div class="why"><p style="margin:0 0 4px"><b>What changed:</b> ${esc(q.what)}</p><p style="margin:0"><b>Why:</b> ${esc(q.why)}</p>${src?`<div class="src">Source: ${src}</div>`:""}</div></article>`}
+function render(){
+ document.getElementById("list").innerHTML=Q.map((q,i)=>(filt==="all"||q.st===filt)&&(!gf||q.g===gf)?card(q,i):"").join("");cov();
+ document.querySelectorAll("#filters button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===filt));
+ const allA=view.every(x=>x==="a"),allB=view.every(x=>x==="b");
+ document.getElementById("allA").setAttribute("aria-pressed",allA);document.getElementById("allB").setAttribute("aria-pressed",allB);}
+const cnt=k=>Q.filter(q=>q.st===k).length;
+document.getElementById("tally").innerHTML=[["Reworded",cnt("reworded")],["Removed",cnt("removed")],["Moved",cnt("moved")],["New",cnt("new")]].map(([l,n])=>`<div><b>${n}</b><span>${l}</span></div>`).join("");
+document.getElementById("filters").innerHTML=[["all","All "+Q.length],["reworded","Reworded"],["removed","Removed"],["moved","Moved"],["new","New"],["kept","Kept"]].map(([f,l])=>`<button data-f="${f}">${l}</button>`).join("");
+document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;render()});
+document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest(".mini button");if(!b)return;view[+b.dataset.i]=b.dataset.s;render()});
+document.getElementById("cov").addEventListener("click",e=>{const r=e.target.closest("tr.go");if(!r)return;gf=gf===r.dataset.g?null:r.dataset.g;render()});
+document.getElementById("cov").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const r=e.target.closest("tr.go");if(!r)return;gf=gf===r.dataset.g?null:r.dataset.g;render()});
+document.getElementById("gfilt").addEventListener("click",e=>{if(e.target.id==="gclear"){e.preventDefault();gf=null;render()}});
+document.getElementById("allA").onclick=()=>{view.fill("a");render()};
+document.getElementById("allB").onclick=()=>{view.fill("b");render()};
+render();
+}
+</script>
+</body>
+</html>
