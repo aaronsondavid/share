@@ -1,0 +1,15 @@
+name = "shleima-answers"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "shleima-answers"
+database_id = "85e71f5f-5d28-426c-aaa1-54fbe46466ee"
