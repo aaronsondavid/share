@@ -1,4 +1,5 @@
 name = "shleima-answers"
+account_id = "854a1be9bea64eead6dfc2c2c0cf0571"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
@@ -12,4 +13,4 @@ fallthrough = true
 [[d1_databases]]
 binding = "DB"
 database_name = "shleima-answers"
-database_id = "85e71f5f-5d28-426c-aaa1-54fbe46466ee"
+database_id = "d83d4623-b128-424f-bdaa-a7e0f3c557f0"

@@ -302,7 +302,7 @@ function goals(){const ks=["premise",...Object.keys(G).filter(k=>!["premise","no
  <p><b>One idea per question, 0 to 10, both ends labelled.</b> On a 1 to 5 scale most people pick 4 or 5, so small changes don't show.</p>
  <p><b>Keep teaching and data apart.</b> Some lines on the sheet are there to teach. They are labelled that way here.</p></div>
  <h2>Next: fewer questions</h2><p>We agreed there are too many. Once the wording is right, we'll use this page to find goals that are measured twice, and cut.</p>`}
-const REVIEW="0.2",SAVE_URL="https://shleima-answers.white-flower-76d5.workers.dev/answers";
+const REVIEW="0.2",SAVE_URL="https://shleima-answers.naya-home.workers.dev/answers";
 function given(){const t=[];
  all.forEach(i=>{const a=ans(i),d=D[i];if(!done(i)&&!a.note)return;let s=a.opt!==undefined?d.opts[a.opt][0]:a.act==="edit"?`New wording: "${(a.text!==undefined?a.text:(Q[i].f||Q[i].a||Q[i].b).q).trim()}"`:a.act==="move"?`Move to: ${a.to||"(place not chosen)"}`:a.act==="keep"?(Q[i].f?"Agree":"Agree to leave it out"):a.act?ACT[a.act]:"Comment only";
   t.push({number:i<36?i+1:null,question:d.n,answer:s,note:(a.note||"").trim(),debating:a.act==="unsure"})});return t}
