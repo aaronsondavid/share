@@ -1,21 +1,22 @@
 # Shleima question review
 
-| What | Where |
-| --- | --- |
-| The page Akiva and Abby use | `shleima/question-review.html`, live on GitHub Pages |
-| The code that saves and shows their answers | this folder, a Cloudflare Worker called `shleima-answers` |
-| The answers | a private Cloudflare D1 database, never in this repo |
+One Cloudflare Worker, `shleima-answers`, on GTMRush's Cloudflare account. It serves everything:
 
-This repo is public. Don't commit answers, keys or `.dev.vars`.
+| Address | What it is | File |
+| --- | --- | --- |
+| `/` | The review page for Akiva, Abby and David | `src/page.html` |
+| `/results` | Everyone's answers, side by side. Needs the key | `src/viewer.html` |
+| `/answers` | Saves answers (POST) and lists them with the key (GET) | `src/index.js` |
+
+Answers are in a private D1 database, never in this repo. Don't commit answers, keys or `.dev.vars`.
 
 ## Changing things
 
-- **The page:** edit `shleima/question-review.html` and push to `main`. GitHub Pages updates in a minute or two.
-- **The saving code:** edit this folder and push to `main`. Cloudflare deploys it once the Worker is connected to this repo (Worker > Settings > Builds, root directory `workers/shleima-answers`).
-- **A new round:** in the page, change `REVIEW` and `KEY` together. Old answers stay, and the viewer shows each round separately.
-- **The database layout:** changing `schema.sql` does nothing by itself. Run it with `npx wrangler d1 execute shleima-answers --remote --file schema.sql`.
+Edit a file here and push to `main`. Cloudflare builds and deploys it once this repo is connected (Worker > Settings > Builds, root directory `workers/shleima-answers`).
 
-`VIEW_KEY`, the key for reading answers, is a secret on the Worker. Change it with `npx wrangler secret put VIEW_KEY`.
+- **A new round:** in `src/page.html`, change `REVIEW` and `KEY` together. Old answers stay, and `/results` shows each round separately.
+- **The database layout:** changing `schema.sql` does nothing by itself. Run it with `npx wrangler d1 execute shleima-answers --remote --file schema.sql`.
+- **The key:** it's a Worker secret. Change it with `npx wrangler secret put VIEW_KEY`.
 
 ## Trying it locally
 
