@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Shleima question review</title>
 <meta name="claude:search" content="A phone-friendly review of a workshop questionnaire, question by question. Each card has a Before and After switch showing the original wording and the recommended wording, with what changed and why, backed by survey research. Each question is traced to one of the program's own goals, with a coverage table of goals versus questions before and after. Filters show reworded, removed, moved and new questions. Similar to a survey redesign brief or tracked-changes review.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -89,7 +90,17 @@ a{color:var(--gold);text-underline-offset:2px}
 .foot li{margin-bottom:4px}
 @media(prefers-reduced-motion:no-preference){.q{transition:background .2s}}
 .upd{font-size:14px;color:var(--orange);margin:6px 0 0;font-weight:600}
-.new16{border-left:4px solid var(--orange)}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel)}
+.tabs button{min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:700 14.5px "Instrument Sans",sans-serif;cursor:pointer;padding:0 4px}
+.tabs button[aria-selected=true]{background:#000;color:var(--orange)}
+@media (prefers-color-scheme:dark){.tabs button[aria-selected=true]{background:var(--orange);color:#000}}
+.tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+#rctl{display:flex;flex-direction:column;gap:8px}
+.gcard{border:1px solid var(--line);border-radius:22px;padding:12px 14px;margin:10px 0}
+.gcard .gn{font-weight:700;font-size:17px}
+.gcard q{display:block;font-style:italic;color:var(--mute);margin:4px 0}
+.gcard .src2{font-size:13.5px;color:var(--mute)}
+.gcard a{font-size:14px;font-weight:600}
 </style>
 </head>
 <body>
@@ -104,21 +115,21 @@ a{color:var(--gold);text-underline-offset:2px}
 </header>
 <div class="bar">
  <div class="col">
+  <div class="tabs" role="tablist" aria-label="Sections"><button role="tab" data-t="review" aria-controls="t-review">Review</button><button role="tab" data-t="rules" aria-controls="t-rules">Rules</button><button role="tab" data-t="goals" aria-controls="t-goals">Goals</button><button role="tab" data-t="coverage" aria-controls="t-coverage">Coverage</button></div>
+  <div id="rctl">
   <div class="seg" role="group" aria-label="Show all cards as"><button id="allB" aria-pressed="false">All before</button><button id="allA" aria-pressed="true">All after</button></div>
   <div class="chips" id="filters" role="group" aria-label="Filter"></div>
+  </div>
  </div>
 </div>
 <main class="col">
- <h2>What changed in this round</h2>
- <div class="note new16">
-  <p><b>A clearer person to pick.</b> Someone you <i>still</i> feel a charge about, with a line on belief versus action, and a way out: if it feels too raw, pick someone milder. On 13 Dec one person picked someone they had already made peace with, and the exercise fell flat.</p>
-  <p><b>Contempt and negative feelings are the main pair.</b> Shleima's own evaluation found these two moved most (contempt 3.50 to 2.83, negative emotion 3.50 to 2.67, 6 pairs), so they are asked first, by name. Respect, warmth and empathy stay as extras for the phone form.</p>
-  <p><b>A front page that sets the frame.</b> The Shleima logo, the JPPI figure, and the line agreed on 14 Dec: seeing someone's other parts doesn't mean changing your beliefs or giving them more of your time.</p>
-  <p><b>Parts of Them is no longer a worksheet.</b> It is covered in talk, then straight to Parts of Me. The Pause before-and-after gets about 20 guided minutes.</p>
-  <p><b>Feedback asks which part helped.</b> One person said the breath helped more than the perspective-taking. A low usefulness score now gets "what made it hard?", and a new question asks how people heard about the evening.</p>
-  <p style="margin:0"><b>Follow-ups at 7 days, 30 days and 3 months.</b> Day 7 lines up with the 7-day One Step Closer test from 17 Dec. Practice is asked over the last 30 days, with "no situation came up" as an answer. The packet number goes on every paper page, because 14 of 22 Pause pages in the evaluation couldn't be paired.</p>
- </div>
-
+<section id="t-review" role="tabpanel" aria-label="Review">
+ <h2>Review</h2>
+ <p style="font-size:15.5px">Every question, before and after. Use the switch above to flip all cards, or each card's own switch. The chips show only one kind of change.</p>
+ <p class="gfilt" id="gfilt" hidden></p>
+ <div id="list"></div>
+</section>
+<section id="t-rules" role="tabpanel" aria-label="Rules" hidden>
  <h2>The rules behind these changes</h2>
  <div class="note">
   <p><b>Every question serves one of Shleima's goals.</b> If it doesn't, it goes. The goal and what the question measures are shown on every card.</p>
@@ -130,11 +141,17 @@ a{color:var(--gold);text-underline-offset:2px}
   <p style="margin:0"><b>Decide what counts as success before collecting.</b> Shleima's evaluation recommends it. The proposal: contempt and negative feelings fall by at least 1 point out of 10 on average, while disagreement stays about the same.</p>
  </div>
 
- <h2>Shleima's goals, and the questions that measure each</h2>
- <p style="font-size:15.5px">Each goal comes from Shleima's Unity and Impact Framework, its Year 1 targets, or its stated goals. The numbers count the questions that measure it, in the current packet and in this draft. Tap a goal to see only its cards.</p>
+ </section>
+<section id="t-goals" role="tabpanel" aria-label="Goals" hidden>
+ <h2>Shleima's goals</h2>
+ <p style="font-size:15.5px">Each goal comes from Shleima's Unity and Impact Framework, its Year 1 targets, or its stated goals. Every question in the review serves one of these.</p>
+ <div id="glist"></div>
+</section>
+<section id="t-coverage" role="tabpanel" aria-label="Coverage" hidden>
+ <h2>Coverage</h2>
+ <p style="font-size:15.5px">How many questions measure each goal, in the current packet (Before) and in this draft (After). Tap a goal to see its questions in the review.</p>
  <table class="cov" id="cov"></table>
- <p class="gfilt" id="gfilt" hidden></p>
- <div id="list"></div>
+</section>
 
 
 
@@ -267,12 +284,23 @@ document.getElementById("tally").innerHTML=[["Reworded",cnt("reworded")],["Remov
 document.getElementById("filters").innerHTML=[["all","All "+Q.length],["reworded","Reworded"],["removed","Removed"],["moved","Moved"],["new","New"],["kept","Kept"]].map(([f,l])=>`<button data-f="${f}">${l}</button>`).join("");
 document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;render()});
 document.getElementById("list").addEventListener("click",e=>{const b=e.target.closest(".mini button");if(!b)return;view[+b.dataset.i]=b.dataset.s;render()});
-document.getElementById("cov").addEventListener("click",e=>{const r=e.target.closest("tr.go");if(!r)return;gf=gf===r.dataset.g?null:r.dataset.g;render()});
-document.getElementById("cov").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const r=e.target.closest("tr.go");if(!r)return;gf=gf===r.dataset.g?null:r.dataset.g;render()});
+const TABS=["review","rules","goals","coverage"];
+function tab(t,push){if(!TABS.includes(t))t="review";
+ document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+ TABS.forEach(k=>document.getElementById("t-"+k).hidden=k!==t);
+ document.getElementById("rctl").hidden=t!=="review";
+ if(push&&location.hash!=="#"+t)history.replaceState(null,"","#"+t);}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab(b.dataset.t,true);window.scrollTo({top:document.querySelector(".bar").offsetTop})});
+window.addEventListener("hashchange",()=>tab(location.hash.slice(1)));
+const goTo=k=>{gf=k;filt="all";render();tab("review",true);window.scrollTo({top:document.querySelector(".bar").offsetTop})};
+document.getElementById("glist").innerHTML=Object.keys(G).filter(k=>k!=="none").map(k=>{const n=Q.filter(q=>q.a&&q.ca&&q.g===k).length;return `<div class="gcard"><div class="gn">${esc(G[k][0])}</div><q>${esc(G[k][1])}</q><div class="src2">${esc(G[k][2])}</div><a href="#review" data-g="${k}">See its ${n} question${n===1?"":"s"}</a></div>`}).join("");
+document.getElementById("glist").addEventListener("click",e=>{const a=e.target.closest("a[data-g]");if(!a)return;e.preventDefault();goTo(a.dataset.g)});
+document.getElementById("cov").addEventListener("click",e=>{const r=e.target.closest("tr.go");if(!r)return;goTo(r.dataset.g)});
+document.getElementById("cov").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const r=e.target.closest("tr.go");if(!r)return;goTo(r.dataset.g)});
 document.getElementById("gfilt").addEventListener("click",e=>{if(e.target.id==="gclear"){e.preventDefault();gf=null;render()}});
 document.getElementById("allA").onclick=()=>{view.fill("a");render()};
 document.getElementById("allB").onclick=()=>{view.fill("b");render()};
-render();
+render();tab(location.hash.slice(1));
 }
 </script>
 </body>
